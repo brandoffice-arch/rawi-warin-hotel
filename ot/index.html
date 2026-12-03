@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ระบบขอทำงานล่วงเวลา</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style id="pageStyle"></style>
+<style>
+/* VOICE: calm HR desk tool, same family and flow as the attendance system
+   IDEA: the hotel's carbon-copy OT book: each request is a slip with red running numbers
+   PICTURE: the slip itself, signed by employee, dept. head and HR
+   COLOUR and TYPE: ink navy + gold from the attendance system; Kanit titles, Sarabun body
+   LAYOUT: home picker (department → employee) + cycle summary; employee page with slips and the open slip */
+:root{--ink:#16324F;--soft:#3E5876;--muted:#7C8796;--paper:#F5F6F4;--card:#fff;--card2:#FBFBFA;--line:#DCE1E6;
+--gold:#B07F24;--goldbg:#F3E7CC;--red:#B4443D;--redbg:#F7E7E5;--green:#3E7C59;--greenbg:#E7F1EA;--blue:#3E6B96;--bluebg:#E7EEF4;--amber:#9A6A16;--amberbg:#F5EBD6;color-scheme:light}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 'Sarabun',sans-serif;overflow-x:clip}
+h1,h2,h3,.kn{font-family:'Kanit',sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:28px max(4vw,16px) 64px}
+.pbanner{background:var(--ink);color:#fff;padding:12px max(4vw,16px);display:flex;gap:6px 14px;flex-wrap:wrap;align-items:baseline}
+.pbanner b{font:600 17px 'Kanit',sans-serif}.pbanner span{font-size:14px;opacity:.85}
+.masthead{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;border-bottom:3px solid var(--ink);padding-bottom:16px;margin-bottom:18px}
+.masthead h1{margin:0;font-size:clamp(23px,3.2vw,30px);line-height:1.15;font-weight:700;text-wrap:balance}
+.sub{font-size:15px;color:var(--soft);margin-top:6px}.stamp{font-size:13px;color:var(--muted);text-align:right}
+.share-note{font-size:14px;color:var(--soft);background:#EEF2F5;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:16px;line-height:1.65}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:18px}
+.toolbar label,.hp-row label,.meta-field{font-size:13.5px;color:var(--soft);display:flex;flex-direction:column;gap:4px;font-weight:600}
+.period{font-size:14.5px;color:var(--ink);font-weight:600;padding-bottom:10px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:44px}
+textarea{width:100%;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:0;border-color:var(--gold)}
+input:disabled,textarea:disabled,select:disabled{background:var(--card2);color:var(--soft)}
+.spacer{flex:1}
+.btn{font:600 15px 'Sarabun',sans-serif;border:none;border-radius:6px;padding:10px 16px;min-height:44px;cursor:pointer;transition:transform .08s,opacity .15s;white-space:nowrap}
+.btn:active{transform:scale(.97)}.btn:focus-visible,tr.click:focus-visible{outline:2px solid var(--gold);outline-offset:2px}.btn:disabled{opacity:.45;cursor:default}
+.btn-primary{background:var(--ink);color:#fff}.btn-gold{background:var(--gold);color:#fff}
+.btn-ghost{background:#fff;color:var(--soft);border:1px solid var(--line)}.btn-ghost:hover{background:#F0F2F4}
+.btn-danger{background:#fff;color:var(--red);border:1px solid #E7C6C3}.btn-danger:hover{background:var(--redbg)}
+.btn-sm{font-size:14px;padding:6px 12px;min-height:40px}
+.home-picker{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:18px}
+.hp-title{font:600 17px 'Kanit',sans-serif;margin-bottom:12px}
+.hp-row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}.hp-row label{flex:1 1 210px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:8px;padding:12px 14px}
+.card .n{font:700 25px/1.2 'Kanit',sans-serif;white-space:nowrap}.card .l{font-size:13.5px;color:var(--soft)}
+.c-hours{border-left-color:var(--gold)}.c-head{border-left-color:var(--amber)}.c-hr{border-left-color:var(--blue)}.c-done{border-left-color:var(--green)}
+.panel,.emp-card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:18px}
+.panel-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--card2)}
+.panel-h h2{margin:0;font-size:18px;font-weight:600}
+.emp-head{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;padding:16px 18px;border-bottom:1px solid var(--line);background:var(--card2)}
+.emp-head .name{font:600 19px 'Kanit',sans-serif}
+.emp-head .meta-field{flex:0 1 170px}
+.link-box{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 18px;background:var(--bluebg);border-bottom:1px solid var(--line);font-size:14px}
+.link-box input{flex:1 1 280px;font-size:14px}
+table{width:100%;border-collapse:collapse}
+th{font-size:13.5px;color:var(--soft);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);background:#FCFCFB;font-weight:700}
+td{padding:10px 12px;border-bottom:1px solid #EEF0F2;font-size:15px;vertical-align:middle}
+tr.click{cursor:pointer}tr.click:hover{background:#FAFAF8}tr.sel{background:var(--goldbg)!important}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.no{font-family:'Kanit',sans-serif;color:var(--red);font-weight:600;white-space:nowrap}
+.muted{color:var(--muted);font-size:13.5px}
+.chip{display:inline-block;border-radius:20px;padding:3px 11px;font-size:13.5px;font-weight:600;white-space:nowrap}
+.st-draft{background:var(--card2);color:var(--soft);border:1px solid var(--line)}.st-head{background:var(--amberbg);color:var(--amber)}.st-hr{background:var(--bluebg);color:var(--blue)}.st-done{background:var(--greenbg);color:var(--green)}
+.meter{height:6px;background:var(--line);border-radius:3px;margin-top:5px;overflow:hidden}.meter b{display:block;height:100%;background:var(--gold)}
+.empty{text-align:center;padding:36px 16px;color:var(--soft)}.empty .kn{font-size:18px;color:var(--ink);margin-bottom:4px}
+.emp-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 18px;background:var(--card2);border-top:1px solid var(--line)}
+.mini{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--soft)}.mini b{color:var(--ink);font-family:'Kanit',sans-serif}
+.slip{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px -22px rgba(22,50,79,.45);padding:clamp(18px,3vw,34px);max-width:980px;margin:0 auto 18px;scroll-margin-top:16px;animation:rise .28s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.slip-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+fieldset{border:0;padding:0;margin:0}
+.slip-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.book,.serial{display:flex;align-items:center;gap:8px;font:600 15px 'Kanit',sans-serif}
+.book input,.serial input{width:120px;color:var(--red);font-family:'Kanit',sans-serif;font-weight:600;font-size:18px}
+.slip-title{text-align:center;margin:8px 0 6px}.org{font-size:14px;color:var(--gold);font-weight:700}
+.slip-title h2{margin:2px 0 0;font-size:clamp(21px,2.8vw,28px);line-height:1.2;font-weight:700;text-wrap:balance}
+.dateline{display:flex;justify-content:flex-end;margin:6px 0 12px}.dateline .f{width:min(260px,100%)}
+.f{display:flex;flex-direction:column;gap:4px;font-size:14.5px;color:var(--soft);font-weight:600}.f small{font-weight:400;color:var(--muted)}
+.who-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.who-grid div{font-size:13.5px;color:var(--soft)}.who-grid b{display:block;font:600 16px 'Kanit',sans-serif;color:var(--ink);overflow-wrap:anywhere}
+.intent{margin:16px 0 8px;font-weight:700}
+.rows td{padding:6px}.rows input{width:100%}
+.hcell{font:600 16px 'Kanit',sans-serif;text-align:right;white-space:nowrap}
+.x{border:none;background:none;color:var(--muted);font-size:22px;min-width:44px;min-height:44px;cursor:pointer;border-radius:6px}.x:hover{color:var(--red)}
+.total{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;background:var(--goldbg);border-radius:8px;padding:12px 16px;margin:12px 0 16px}
+.total b{font:700 30px/1 'Kanit',sans-serif}.total .u{color:var(--soft);font-size:14.5px}
+.approve{margin:16px 0 0;font-weight:700}
+.lock{font-size:14.5px;color:var(--amber);background:var(--amberbg);border-radius:8px;padding:9px 12px;margin:0 0 12px}
+.sigs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--ink);margin-top:14px}
+.sig{padding:14px 12px 4px}.sig+.sig{border-left:1px solid var(--line)}
+.sig-l{font-size:14px;font-weight:700;color:var(--soft);margin-bottom:8px}.sig-l small{font-weight:400;color:var(--muted)}
+.sig-box{border:1px dashed var(--line);border-radius:8px;min-height:124px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;text-align:center;gap:4px;margin-bottom:8px}
+.sig-box.signed{border-style:solid;border-color:#E6D2A0;background:var(--goldbg)}
+.sig-box img{max-width:100%;height:62px;object-fit:contain}
+.who{font:600 15px 'Kanit',sans-serif}.when{font-size:13.5px;color:var(--soft)}.wait{font-size:14px;color:var(--muted)}
+.ov{position:fixed;inset:0;background:rgba(8,18,30,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:40}
+.modal{background:#fff;border-radius:12px;padding:20px;width:min(560px,100%)}
+.modal h3{margin:0 0 10px;font-size:19px}.modal p{margin:0 0 16px}
+.pad{width:100%;height:180px;background:#fff;border:1px solid var(--line);border-radius:8px;touch-action:none;display:block;margin:10px 0 4px;cursor:crosshair}
+.mrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;font-size:15px;opacity:0;transition:all .25s;pointer-events:none;z-index:60;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+#printArea{display:none}
+.pp{font-family:'Sarabun',sans-serif;color:#1d2b5c;font-size:13px;max-width:194mm;margin:0 auto}
+.pp .top{display:flex;justify-content:space-between;font-weight:700}.pp .red{color:#c0392b;font-size:19px;letter-spacing:1px;margin-left:6px}
+.pp .org2{text-align:center;font-weight:700}.pp h1{text-align:center;font-size:18px;margin:0 0 4px}
+.pp .r{display:flex;align-items:flex-end;gap:6px;margin:6px 0}.pp .lb{white-space:nowrap;line-height:1.1}.pp .lb small{display:block;font-size:10px;color:#555}
+.pp .fl{border-bottom:1px dotted #1d2b5c;min-height:18px;padding:0 6px;font-weight:600;flex:1}
+.pp .sg{display:flex;gap:14px;margin-top:12px;text-align:center}.pp .sg>div{flex:1}
+.pp .box{border-bottom:1px dotted #1d2b5c;height:54px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-weight:600}.pp .box img{height:34px}
+@media print{
+  body{background:#fff}
+  body.printing-slip>*:not(#printArea){display:none!important}
+  body.printing-slip #printArea{display:block}
+  .toolbar,.share-note,.home-picker,button,.link-box,.pbanner{display:none!important}
+  .panel,.card,.emp-card{break-inside:avoid}
+}
+@media(max-width:760px){.who-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sigs{grid-template-columns:minmax(0,1fr)}.sig+.sig{border-left:0;border-top:1px solid var(--line)}.dateline .f{width:100%}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding:10px 12px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft);font-size:13px}.stack td:empty{display:none}.stack td.full{padding-inline-start:0}.stack td.full::before{display:none}.rows.stack tr{padding-inline:0}.hcell{text-align:start}.emp-head .meta-field{flex:1 1 140px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<script type="application/json" id="embeddedData"></script>
+<div class="pbanner" id="pBanner" hidden><b id="pTitle"></b><span>ลิงก์นี้เป็นของคุณคนเดียว อย่าส่งต่อให้ผู้อื่น</span></div>
+<div class="wrap">
+  <header class="masthead">
+    <div>
+      <h1>ระบบขอทำงานล่วงเวลา · Accumulated OT</h1>
+      <div class="sub">Rawi Warin Resort &amp; Spa · เขียนใบ ลงนาม อนุมัติ และสรุปชั่วโมงสะสมตามรอบตัดวัน 26 – 25</div>
+    </div>
+    <div class="stamp" id="lastSaved">ยังไม่มีการบันทึก</div>
+  </header>
+
+  <div class="share-note">💾 ไฟล์นี้บันทึกข้อมูลไว้ในเบราว์เซอร์เครื่องนี้ — เมื่อกรอก/เซ็นครบแล้ว กด “⬇️ ดาวน์โหลดไฟล์พร้อมข้อมูล” จะได้ไฟล์ .html ที่มีข้อมูลติดไปด้วย ส่งต่อให้หัวหน้าแผนกหรือ HR เปิดแล้วจะเห็นใบที่กรอกไว้ทันทีและเซ็นต่อได้ (ถ้าเครื่องผู้รับมีข้อมูลอยู่แล้ว ระบบจะรวมใบใหม่เข้าไปให้เอง) หรือกด “🖨️ พิมพ์ / บันทึกเป็น PDF” เพื่อเก็บเป็นเอกสารปิดจบ</div>
+
+  <div class="toolbar">
+    <label>รอบตัดวัน (26 – 25)<input type="month" id="fCyc"></label>
+    <span class="period" id="cycLbl"></span>
+    <div class="spacer"></div>
+    <button class="btn btn-gold btn-sm" id="exportBtn">⬇️ ดาวน์โหลดไฟล์พร้อมข้อมูล</button>
+    <button class="btn btn-ghost btn-sm" id="printBtn">🖨️ พิมพ์ / บันทึกเป็น PDF</button>
+  </div>
+
+  <section id="homeView">
+    <div class="home-picker">
+      <div class="hp-title">เลือกแผนก แล้วเลือกพนักงาน เพื่อเข้าดูและเขียนใบขอ OT</div>
+      <div class="hp-row">
+        <label>แผนก<select id="homeDept"></select></label>
+        <label>พนักงาน<select id="homeEmp"></select></label>
+        <button class="btn btn-primary" id="homeGo">เข้าดูใบ OT</button>
+        <button class="btn btn-gold" id="homeAdd">+ เพิ่มพนักงานใหม่</button>
+      </div>
+    </div>
+    <div class="sum" id="homeSum"></div>
+    <section class="panel">
+      <div class="panel-h"><h2>ชั่วโมง OT สะสมรายพนักงาน</h2><span class="muted">คิด 8 ชั่วโมง = 1 วัน · กดที่ชื่อเพื่อเปิด</span></div>
+      <table class="stack"><thead><tr><th>พนักงาน</th><th>แผนก</th><th class="num">จำนวนใบ</th><th class="num">ชั่วโมงรวม</th><th class="num">อนุมัติครบ (ชม.)</th><th class="num">คิดเป็น</th></tr></thead><tbody id="accBody"></tbody></table>
+    </section>
+  </section>
+
+  <section id="empView" hidden>
+    <div class="empty" id="empMissing" hidden><div class="kn">ไม่พบข้อมูลพนักงานสำหรับลิงก์นี้</div>ลิงก์อาจไม่ครบ หรือพนักงานถูกลบออกจากระบบแล้ว ขอลิงก์ใหม่จากฝ่ายบุคคล</div>
+    <div id="empBody">
+    <div class="slip-bar"><button class="btn btn-ghost" id="backBtn">← กลับหน้าแรก</button></div>
+    <div class="emp-card">
+      <div class="emp-head">
+        <label class="meta-field" style="flex:1 1 220px">ชื่อ-นามสกุล<input class="name" id="eName" placeholder="ชื่อ-นามสกุล" autocomplete="off"></label>
+        <label class="meta-field">รหัสพนักงาน<input id="eEmp" placeholder="เช่น 1024" autocomplete="off"></label>
+        <label class="meta-field">แผนก<select id="eDept"></select></label>
+        <label class="meta-field">ตำแหน่ง<input id="ePos" placeholder="เช่น เจ้าหน้าที่" autocomplete="off"></label>
+        <button class="btn btn-ghost btn-sm" id="linkBtn">🔗 ลิงก์ส่วนตัว</button>
+        <button class="btn btn-danger btn-sm" id="delEmp">ลบพนักงาน</button>
+      </div>
+      <div class="link-box" id="linkBox" hidden><span id="linkMsg">ลิงก์ส่วนตัวของพนักงานคนนี้:</span><input id="linkTxt" readonly><button class="btn btn-primary btn-sm" id="copyBtn">คัดลอก</button></div>
+      <table class="stack"><thead><tr><th>เลขที่</th><th>วันที่ทำ OT</th><th class="num">ชั่วโมง</th><th>สถานะ</th></tr></thead><tbody id="slipList"></tbody></table>
+      <div class="emp-foot"><div class="mini" id="empMini"></div><button class="btn btn-primary" id="newSlip">+ เขียนใบขอ OT ใหม่</button></div>
+    </div>
+
+    <article class="slip" id="slip" hidden>
+      <div class="slip-bar"><span class="chip" id="stChip"></span><div class="spacer"></div><button class="btn btn-ghost btn-sm" id="printSlip">🖨️ พิมพ์ใบนี้</button><button class="btn btn-danger btn-sm" id="delSlip">ลบใบนี้</button></div>
+      <p class="lock" id="lockNote" hidden>พนักงานลงนามแล้ว ข้อมูลในใบจึงถูกล็อก ถ้าต้องแก้ ให้ยกเลิกลายเซ็นพนักงานก่อน (ทำได้เมื่อหัวหน้าแผนกยังไม่ลงนาม)</p>
+      <fieldset id="fs">
+        <div class="slip-top">
+          <label class="book">Book No.<input id="iBook" aria-label="Book No."></label>
+          <label class="serial">No.<input id="iNo" aria-label="No." inputmode="numeric"></label>
+        </div>
+        <div class="slip-title"><div class="org">Rawi Warin Resort &amp; Spa</div><h2>แบบฟอร์มขอทำงานล่วงเวลา / Accumulated OT</h2></div>
+        <div class="dateline"><label class="f">วันที่ <small>Date</small><input type="date" id="iDate"></label></div>
+        <div class="who-grid">
+          <div>ชื่อ-นามสกุล / Name – Surname<b id="sName"></b></div>
+          <div>รหัสพนักงาน / Employee ID<b id="sEmp"></b></div>
+          <div>ตำแหน่ง / Position<b id="sPos"></b></div>
+          <div>แผนก / Department<b id="sDept"></b></div>
+        </div>
+        <p class="muted" id="whoNote" style="margin:6px 0 0">ข้อมูลพนักงานดึงจากหัวการ์ดด้านบน แก้ที่นั่นได้เลย</p>
+        <p class="intent">มีความประสงค์ดังนี้</p>
+        <table class="rows stack"><thead><tr><th>ทำงานเมื่อวันที่ / From Date</th><th>จากเวลา / Time (น.)</th><th>ถึงเวลา / To (น.)</th><th class="num">ชั่วโมง</th><th></th></tr></thead><tbody id="rowsBody"></tbody></table>
+        <button type="button" class="btn btn-ghost btn-sm" id="addRow" style="margin-top:8px">+ เพิ่มวัน</button>
+        <div class="total"><span>รวมเป็น / Total</span><b id="tD">0</b><span class="u">วัน / Day</span><b id="tH">0</b><span class="u">ชั่วโมง / Hours</span><span class="u" id="tAll"></span></div>
+        <label class="f">เหตุผลการ <small>Reasons</small><textarea id="iReason" rows="3"></textarea></label>
+      </fieldset>
+      <p class="approve">จึงเรียนมาเพื่ออนุมัติ / For your approval</p>
+      <div class="sigs" id="sigs"></div>
+    </article>
+    </div>
+  </section>
+</div>
+
+<div class="ov" id="padOv" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="padTitle">
+    <h3 id="padTitle">ลงนาม</h3>
+    <label class="f">ชื่อผู้ลงนาม<input id="padName" autocomplete="off"></label>
+    <canvas class="pad" id="padCv" aria-label="ช่องวาดลายเซ็น"></canvas>
+    <div class="muted">วาดลายเซ็นในกรอบด้วยเมาส์หรือนิ้ว ระบบจะประทับวันที่ให้อัตโนมัติ</div>
+    <div class="mrow"><button class="btn btn-ghost" id="padClear">ล้าง</button><div class="spacer"></div><button class="btn btn-ghost" id="padCancel">ยกเลิก</button><button class="btn btn-gold" id="padOk">ลงนาม</button></div>
+  </div>
+</div>
+<div class="ov" id="askOv" hidden>
+  <div class="modal" role="alertdialog" aria-modal="true"><p id="askMsg"></p>
+    <div class="mrow"><div class="spacer"></div><button class="btn btn-ghost" id="askNo">ยกเลิก</button><button class="btn btn-danger" id="askOk">ยืนยัน</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div id="printArea"></div>
+
+<script>
+{
+const PRISTINE='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+const KEY='ot_request_system_v1',HPD=8;
+const DEPTS=['HR','BRAND/ARTIST','ACCOUNTING','PURCHASING','FB','SALE','FRONT','RESERVATION','ENGINEER','HK','KITCHEN','IT','GN','SPA','LEISURE CANTEEN'];
+const ROLES=[
+  {k:'employee',th:'พนักงาน',en:"Employee's Signature",act:'ลงนามพนักงาน',cls:'btn-gold',need:null},
+  {k:'head',th:'หัวหน้าแผนก',en:"Dept. Head's Signature",act:'ลงนามอนุมัติ',cls:'btn-primary',need:'employee'},
+  {k:'hr',th:'ฝ่ายบุคคล',en:'HR. Signature',act:'ลงนามรับทราบ',cls:'btn-primary',need:'head'}];
+const ST={draft:['ร่าง','st-draft'],head:['รอหัวหน้าแผนก','st-head'],hr:['รอฝ่ายบุคคล','st-hr'],done:['อนุมัติครบ','st-done']};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const uid=p=>p+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const parseD=s=>{if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))return null;const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const thD=s=>{const d=parseD(s);return d?d.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'}):'—'};
+const mins=t=>{if(typeof t!=='string'||!/^\d{1,2}:\d{2}/.test(t))return null;const[h,m]=t.split(':').map(Number);return h*60+m};
+const rowH=r=>{const a=mins(r&&r.from),b=mins(r&&r.to);if(a==null||b==null)return 0;let d=b-a;if(d<=0)d+=1440;return d/60};
+const fh=h=>(Math.round(h*100)/100).toLocaleString('th-TH',{maximumFractionDigits:2});
+const dh=h=>{const d=Math.floor(h/HPD+1e-9);return{d,r:Math.round((h-d*HPD)*100)/100}};
+const dhTxt=h=>{const x=dh(h);return `${x.d} วัน ${fh(x.r)} ชม.`};
+const stOf=r=>{const s=r.sig||{};return !s.employee?'draft':!s.head?'head':!s.hr?'hr':'done'};
+const okImg=u=>typeof u==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(u);
+const cycOf=ym=>{if(!/^\d{4}-\d{2}$/.test(ym||''))return null;const[y,m]=ym.split('-').map(Number);let sy=y,sm=m-1;if(sm<1){sm=12;sy--}return{start:`${sy}-${pad(sm)}-26`,end:`${y}-${pad(m)}-25`}};
+const cycFor=ds=>{const d=parseD(ds)||new Date();let y=d.getFullYear(),m=d.getMonth()+1;if(d.getDate()>=26){m++;if(m>12){m=1;y++}}return `${y}-${pad(m)}`};
+const inCyc=(date,c)=>!c||(typeof date==='string'&&date>=c.start&&date<=c.end);
+const sumH=(rows,c)=>(rows||[]).filter(r=>inCyc(r.date,c)).reduce((s,r)=>s+rowH(r),0);
+const slipIn=(r,c)=>{if(!c)return true;const ds=r.rows.map(x=>x.date).filter(Boolean);return ds.length?ds.some(d=>inCyc(d,c)):inCyc(r.reqDate,c)};
+const byNo=(a,b)=>(parseInt(b.no,10)||0)-(parseInt(a.no,10)||0)||b.createdAt-a.createdAt;
+const deptOpts=(sel,val,first)=>{const all=DEPTS.concat(val&&!DEPTS.includes(val)?[val]:[]);sel.innerHTML=`<option value="">${first}</option>`+all.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('');sel.value=val||''};
+
+const params=new URLSearchParams(location.search);
+const PID=params.get('emp');
+let data=emptyData(),VIEW='home',SEL_EMP=null,SEL_SLIP=null,saveT=null;
+
+function emptyData(){return{employees:[],lastNo:0,book:'A 001',savedAt:0}}
+function norm(d){
+  const o=emptyData();if(!d||typeof d!=='object')return o;
+  o.lastNo=+d.lastNo||0;o.book=typeof d.book==='string'?d.book:'A 001';o.savedAt=+d.savedAt||0;
+  const sg=v=>v&&typeof v==='object'?{name:String(v.name||''),img:okImg(v.img)?v.img:null,date:String(v.date||''),at:+v.at||0}:null;
+  o.employees=(Array.isArray(d.employees)?d.employees:[]).filter(e=>e&&e.id).map(e=>({id:String(e.id),employeeId:String(e.employeeId||''),name:String(e.name||''),department:String(e.department||''),position:String(e.position||''),updatedAt:+e.updatedAt||0,
+    requests:(Array.isArray(e.requests)?e.requests:[]).filter(r=>r&&r.id).map(r=>({id:String(r.id),no:String(r.no||''),book:String(r.book||''),reqDate:String(r.reqDate||''),
+      rows:(Array.isArray(r.rows)?r.rows:[]).map(x=>({date:String(x.date||''),from:String(x.from||''),to:String(x.to||'')})),reason:String(r.reason||''),
+      sig:{employee:sg(r.sig&&r.sig.employee),head:sg(r.sig&&r.sig.head),hr:sg(r.sig&&r.sig.hr)},snap:r.snap&&typeof r.snap==='object'?r.snap:null,createdAt:+r.createdAt||0,updatedAt:+r.updatedAt||0}))}));
+  return o}
+function merge(a,b){let n=0;
+  b.employees.forEach(be=>{const ae=a.employees.find(e=>e.id===be.id);
+    if(!ae){a.employees.push(be);n+=Math.max(1,be.requests.length);return}
+    if(be.updatedAt>ae.updatedAt){['employeeId','name','department','position','updatedAt'].forEach(k=>ae[k]=be[k]);n++}
+    be.requests.forEach(br=>{const i=ae.requests.findIndex(r=>r.id===br.id);if(i<0){ae.requests.push(br);n++}else if(br.updatedAt>ae.requests[i].updatedAt){ae.requests[i]=br;n++}})});
+  a.lastNo=Math.max(a.lastNo,b.lastNo);return n}
+function persistNow(){clearTimeout(saveT);saveT=null;data.savedAt=Date.now();
+  try{localStorage.setItem(KEY,JSON.stringify(data));$('#lastSaved').textContent='บันทึกล่าสุด '+new Date().toLocaleString('th-TH')}
+  catch(e){$('#lastSaved').textContent='บันทึกในเครื่องไม่ได้ — กด “ดาวน์โหลดไฟล์พร้อมข้อมูล” เพื่อเก็บงานไว้'}}
+function queueSave(){clearTimeout(saveT);saveT=setTimeout(persistNow,300)}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),2600)}
+function ask(msg,okTxt){return new Promise(res=>{$('#askMsg').textContent=msg;$('#askOk').textContent=okTxt||'ยืนยัน';$('#askOv').hidden=false;
+  const done=v=>{$('#askOv').hidden=true;$('#askOk').onclick=$('#askNo').onclick=null;res(v)};$('#askOk').onclick=()=>done(true);$('#askNo').onclick=()=>done(false);$('#askNo').focus()})}
+const findEmp=id=>data.employees.find(e=>e.id===id);
+const curEmp=()=>findEmp(SEL_EMP);
+const curSlip=()=>{const e=curEmp();return e?e.requests.find(r=>r.id===SEL_SLIP):null};
+const cyc=()=>cycOf($('#fCyc').value);
+
+function load(){
+  let local=null,emb=null;
+  try{const t=localStorage.getItem(KEY);if(t)local=norm(JSON.parse(t))}catch(e){}
+  try{const t=$('#embeddedData').textContent.trim();if(t)emb=norm(JSON.parse(t))}catch(e){}
+  data=local||emptyData();
+  if(emb){const n=merge(data,emb);if(n){persistNow();if(local)setTimeout(()=>toast(`รวมข้อมูลจากไฟล์ที่ได้รับแล้ว ${n} รายการ`),300)}}
+  if(local)$('#lastSaved').textContent='บันทึกล่าสุด '+new Date(local.savedAt||Date.now()).toLocaleString('th-TH');
+  if(PID){
+    let e=findEmp(PID);
+    if(!e&&params.get('n')){e={id:PID,employeeId:params.get('eid')||'',name:params.get('n')||'',department:params.get('d')||'',position:params.get('p')||'',updatedAt:0,requests:[]};data.employees.push(e);persistNow()}
+    VIEW='emp';SEL_EMP=PID;const first=e?e.requests.filter(r=>slipIn(r,cyc())).sort(byNo)[0]:null;SEL_SLIP=first?first.id:null}}
+
+/* ---------- views ---------- */
+function renderAll(){
+  const c=cyc();$('#cycLbl').textContent=c?`รอบ ${thD(c.start)} – ${thD(c.end)}`:'แสดงทุกรอบ';
+  $('#pBanner').hidden=!PID;
+  if(PID){const e=findEmp(PID);$('#pTitle').textContent=e?`🔒 มุมมองส่วนตัวของ ${e.name||'พนักงาน'}`:'🔒 ไม่พบข้อมูลพนักงานสำหรับลิงก์นี้'}
+  $('#homeView').hidden=VIEW!=='home';$('#empView').hidden=VIEW!=='emp';
+  if(VIEW==='home')renderHome();else renderEmp()}
+function renderHome(){
+  const dsel=$('#homeDept');deptOpts(dsel,dsel.value,'-- ทุกแผนก --');
+  const dept=dsel.value,c=cyc();
+  const emps=data.employees.filter(e=>!dept||e.department===dept).sort((a,b)=>(a.name||'').localeCompare(b.name||'','th'));
+  const es=$('#homeEmp'),ev=es.value;
+  es.innerHTML=(emps.length?'<option value="">-- เลือกพนักงาน --</option>':'<option value="">ยังไม่มีพนักงานในแผนกนี้</option>')+emps.map(e=>`<option value="${esc(e.id)}">${esc(e.name||'(ยังไม่ระบุชื่อ)')}${e.employeeId?' · '+esc(e.employeeId):''}${!dept&&e.department?' — '+esc(e.department):''}</option>`).join('');
+  es.value=emps.some(e=>e.id===ev)?ev:'';$('#homeGo').disabled=!es.value;
+  const rows=[];emps.forEach(e=>e.requests.forEach(r=>{if(slipIn(r,c))rows.push({e,h:sumH(r.rows,c),s:stOf(r)})}));
+  const tot=rows.reduce((s,r)=>s+r.h,0),cnt=k=>rows.filter(r=>r.s===k).length;
+  $('#homeSum').innerHTML=[[rows.length,'ใบขอ OT',''],[fh(tot)+' ชม.','รวม = '+dhTxt(tot),'c-hours'],[cnt('head'),'รอหัวหน้าแผนก','c-head'],[cnt('hr'),'รอฝ่ายบุคคล','c-hr'],[cnt('done'),'อนุมัติครบ','c-done']]
+    .map(([n,l,k])=>`<div class="card ${k}"><div class="n">${esc(n)}</div><div class="l">${esc(l)}</div></div>`).join('');
+  const g=new Map();rows.forEach(({e,h,s})=>{const a=g.get(e.id)||{e,n:0,h:0,ok:0};a.n++;a.h+=h;if(s==='done')a.ok+=h;g.set(e.id,a)});
+  const acc=[...g.values()].sort((a,b)=>b.h-a.h),max=Math.max(1,...acc.map(a=>a.h));
+  $('#accBody').innerHTML=acc.length?acc.map(a=>`<tr class="click" tabindex="0" data-emp="${esc(a.e.id)}"><td><b>${esc(a.e.name||'(ยังไม่ระบุชื่อ)')}</b><div class="muted">${esc(a.e.employeeId)}${a.e.position?' · '+esc(a.e.position):''}</div></td><td>${esc(a.e.department||'—')}</td><td class="num">${a.n}</td><td class="num">${fh(a.h)}<div class="meter"><b style="width:${(a.h/max*100).toFixed(1)}%"></b></div></td><td class="num">${fh(a.ok)}</td><td class="num">${dhTxt(a.ok)}</td></tr>`).join('')
+    :`<tr><td colspan="6" class="full"><div class="empty"><div class="kn">${data.employees.length?'ยังไม่มีใบขอ OT ในรอบนี้':'ยังไม่มีพนักงานในระบบ'}</div>${data.employees.length?'เลือกพนักงานด้านบนเพื่อเขียนใบ หรือเปลี่ยนรอบตัดวัน':'กด “+ เพิ่มพนักงานใหม่” เพื่อเริ่ม'}</div></td></tr>`}
+function enterEmp(id){const e=findEmp(id);if(!e)return;SEL_EMP=id;VIEW='emp';const f=e.requests.filter(r=>slipIn(r,cyc())).sort(byNo)[0];SEL_SLIP=f?f.id:null;$('#linkBox').hidden=true;renderAll();window.scrollTo(0,0)}
+function goHome(){VIEW='home';SEL_EMP=null;SEL_SLIP=null;renderAll();window.scrollTo(0,0)}
+function renderEmp(){
+  const e=curEmp();
+  $('#empMissing').hidden=!!e;$('#empBody').hidden=!e;if(!e)return;
+  $('#backBtn').hidden=!!PID;$('#linkBtn').hidden=!!PID;$('#delEmp').hidden=!!PID;
+  $('#eName').value=e.name;$('#eEmp').value=e.employeeId;deptOpts($('#eDept'),e.department,'-- เลือกแผนก --');$('#ePos').value=e.position;
+  renderSlipList();renderSlip()}
+function renderSlipList(){
+  const e=curEmp(),c=cyc();if(!e)return;
+  const list=e.requests.filter(r=>slipIn(r,c)).sort(byNo),other=e.requests.length-list.length;
+  $('#slipList').innerHTML=list.length?list.map(r=>{const ds=r.rows.map(x=>x.date).filter(Boolean).sort();const dt=ds.length?(ds[0]!==ds[ds.length-1]?`${thD(ds[0])} – ${thD(ds[ds.length-1])}`:thD(ds[0])):'—';const s=ST[stOf(r)];
+    return `<tr class="click${r.id===SEL_SLIP?' sel':''}" tabindex="0" data-slip="${esc(r.id)}"><td class="no">${esc(r.no)}</td><td>${esc(dt)}</td><td class="num">${fh(sumH(r.rows,c))}</td><td><span class="chip ${s[1]}">${s[0]}</span></td></tr>`}).join('')
+    :`<tr><td colspan="4" class="full"><div class="empty"><div class="kn">ยังไม่มีใบขอ OT ในรอบนี้</div>${other?`มีใบในรอบอื่นอีก ${other} ใบ เปลี่ยนรอบตัดวันด้านบนเพื่อดู`:'กด “+ เขียนใบขอ OT ใหม่” ด้านล่าง'}</div></td></tr>`;
+  const h=list.reduce((s,r)=>s+sumH(r.rows,c),0),ok=list.filter(r=>stOf(r)==='done').reduce((s,r)=>s+sumH(r.rows,c),0);
+  $('#empMini').innerHTML=`<span>ใบในรอบนี้ <b>${list.length}</b></span><span>ชั่วโมงรวม <b>${fh(h)}</b></span><span>อนุมัติครบ <b>${fh(ok)}</b> ชม. = ${dhTxt(ok)}</span>`}
+function renderSlip(){
+  const e=curEmp(),r=curSlip();$('#slip').hidden=!r;if(!r)return;
+  const signed=!!r.sig.employee;$('#fs').disabled=signed;$('#lockNote').hidden=!signed;
+  $('#iBook').value=r.book;$('#iNo').value=r.no;$('#iDate').value=r.reqDate;$('#iReason').value=r.reason;
+  renderWho();const s=ST[stOf(r)];$('#stChip').className='chip '+s[1];$('#stChip').textContent=s[0];
+  renderRows();renderSigs()}
+function renderWho(){const e=curEmp(),r=curSlip();if(!e||!r)return;const w=r.snap||e;
+  $('#sName').textContent=w.name||'—';$('#sEmp').textContent=w.employeeId||'—';$('#sPos').textContent=w.position||'—';$('#sDept').textContent=w.department||'—';
+  $('#whoNote').textContent=r.snap?'ข้อมูลพนักงาน ณ วันที่ลงนาม':'ข้อมูลพนักงานดึงจากหัวการ์ดด้านบน แก้ที่นั่นได้เลย'}
+function renderRows(){const r=curSlip();
+  $('#rowsBody').innerHTML=r.rows.length?r.rows.map((x,i)=>`<tr data-i="${i}"><td><input type="date" data-k="date" value="${esc(x.date)}" aria-label="วันที่ทำงาน"></td><td><input type="time" data-k="from" value="${esc(x.from)}" aria-label="จากเวลา"></td><td><input type="time" data-k="to" value="${esc(x.to)}" aria-label="ถึงเวลา"></td><td class="hcell"></td><td><button type="button" class="x" data-del="${i}" aria-label="ลบแถวนี้">×</button></td></tr>`).join('')
+    :`<tr><td colspan="5" class="full muted">ยังไม่มีวันที่ทำ OT กด “+ เพิ่มวัน”</td></tr>`;
+  renderTotal()}
+function renderTotal(){const r=curSlip(),h=sumH(r.rows,null),x=dh(h);
+  $('#tD').textContent=x.d;$('#tH').textContent=fh(x.r);$('#tAll').textContent=`(รวม ${fh(h)} ชั่วโมง · คิด ${HPD} ชม. = 1 วัน)`;
+  $('#rowsBody').querySelectorAll('tr[data-i]').forEach(tr=>{tr.querySelector('.hcell').textContent=fh(rowH(r.rows[+tr.dataset.i]))+' ชม.'})}
+function renderSigs(){const r=curSlip(),s=r.sig;
+  $('#sigs').innerHTML=ROLES.map((ro,i)=>{const v=s[ro.k],prev=ro.need?s[ro.need]:true,next=ROLES[i+1]?s[ROLES[i+1].k]:null;let box;
+    if(v)box=`<div class="sig-box signed">${okImg(v.img)?`<img src="${v.img}" alt="ลายเซ็น">`:''}<div class="who">${esc(v.name)}</div><div class="when">Date ${esc(v.date)}</div></div>${next?'':`<button type="button" class="btn btn-ghost btn-sm" data-unsign="${ro.k}">ยกเลิกลายเซ็น</button>`}`;
+    else if(prev)box=`<div class="sig-box"><button type="button" class="btn ${ro.cls}" data-sign="${ro.k}">${ro.act}</button></div>`;
+    else box=`<div class="sig-box"><span class="wait">รอ${ROLES[i-1].th}ลงนามก่อน</span></div>`;
+    return `<div class="sig"><div class="sig-l">${ro.th} <small>/ ${ro.en}</small></div>${box}</div>`}).join('')}
+function touchSlip(){const r=curSlip();if(!r)return;r.updatedAt=Date.now();queueSave();renderSlipList()}
+function touchEmp(){const e=curEmp();if(!e)return;e.updatedAt=Date.now();queueSave();renderWho();if(PID)$('#pTitle').textContent=`🔒 มุมมองส่วนตัวของ ${e.name||'พนักงาน'}`}
+
+/* ---------- actions ---------- */
+function addEmployee(){const e={id:uid('emp'),employeeId:'',name:'พนักงานใหม่',department:$('#homeDept').value||'',position:'',updatedAt:Date.now(),requests:[]};
+  data.employees.push(e);persistNow();enterEmp(e.id);$('#eName').focus();$('#eName').select()}
+function newSlip(){const e=curEmp();if(!e)return;
+  const maxNo=Math.max(data.lastNo,...data.employees.flatMap(x=>x.requests.map(r=>parseInt(r.no,10)||0)));data.lastNo=maxNo+1;
+  const r={id:uid('ot'),no:String(data.lastNo).padStart(4,'0'),book:data.book||'A 001',reqDate:today(),rows:[{date:today(),from:'17:00',to:'20:00'}],reason:'',sig:{employee:null,head:null,hr:null},snap:null,createdAt:Date.now(),updatedAt:Date.now()};
+  e.requests.push(r);SEL_SLIP=r.id;if(!slipIn(r,cyc()))$('#fCyc').value=cycFor(today());
+  persistNow();renderAll();$('#slip').scrollIntoView({behavior:'smooth',block:'start'})}
+function selectSlip(id){SEL_SLIP=id;renderSlipList();renderSlip();$('#slip').scrollIntoView({behavior:'smooth',block:'start'})}
+
+/* ---------- signature pad ---------- */
+const cv=$('#padCv');let ctx=null,drawing=false,drawn=false,padRole=null;
+function openPad(role){const e=curEmp(),r=curSlip();if(!e||!r)return;
+  if(role==='employee'){
+    if(!e.name.trim()||e.name==='พนักงานใหม่'){toast('กรอกชื่อ-นามสกุลที่หัวการ์ดก่อนลงนาม');$('#eName').focus();return}
+    if(!e.department){toast('เลือกแผนกก่อนลงนาม');$('#eDept').focus();return}
+    if(sumH(r.rows,null)<=0){toast('ใส่วันและเวลาที่ทำ OT ก่อนลงนาม');return}}
+  padRole=role;const ro=ROLES.find(x=>x.k===role);
+  $('#padTitle').textContent=`${ro.act} · ${ro.en}`;$('#padName').value=role==='employee'?e.name:'';$('#padOv').hidden=false;
+  const dpr=Math.min(window.devicePixelRatio||1,2),b=cv.getBoundingClientRect();
+  cv.width=Math.round(b.width*dpr);cv.height=Math.round(b.height*dpr);ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.lineWidth=2.6;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#16324F';drawn=false;
+  (role==='employee'?cv:$('#padName')).focus()}
+function sigPng(){const o=document.createElement('canvas');o.width=360;o.height=Math.round(360*cv.height/cv.width);o.getContext('2d').drawImage(cv,0,0,o.width,o.height);return o.toDataURL('image/png')}
+const pt=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+cv.addEventListener('pointerdown',e=>{if(!ctx)return;drawing=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}const[x,y]=pt(e);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+.1,y+.1);ctx.stroke();drawn=true});
+cv.addEventListener('pointermove',e=>{if(!drawing)return;const[x,y]=pt(e);ctx.lineTo(x,y);ctx.stroke()});
+['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,()=>{drawing=false}));
+$('#padClear').addEventListener('click',()=>{if(ctx){ctx.clearRect(0,0,cv.width,cv.height);drawn=false}});
+$('#padCancel').addEventListener('click',()=>{$('#padOv').hidden=true});
+$('#padOk').addEventListener('click',()=>{const e=curEmp(),r=curSlip();if(!r)return;
+  const name=$('#padName').value.trim();
+  if(!name){toast('พิมพ์ชื่อผู้ลงนามก่อน');$('#padName').focus();return}
+  if(!drawn){toast('วาดลายเซ็นในกรอบก่อน');return}
+  r.sig[padRole]={name,img:sigPng(),date:new Date().toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'}),at:Date.now()};
+  if(padRole==='employee')r.snap={name:e.name,employeeId:e.employeeId,position:e.position,department:e.department};
+  $('#padOv').hidden=true;r.updatedAt=Date.now();persistNow();renderSlipList();renderSlip();
+  toast(padRole==='employee'?'ลงนามแล้ว ดาวน์โหลดไฟล์พร้อมข้อมูลส่งให้หัวหน้าแผนกได้เลย':padRole==='head'?'หัวหน้าแผนกอนุมัติแล้ว ส่งต่อฝ่ายบุคคล':'ฝ่ายบุคคลรับทราบแล้ว ใบนี้อนุมัติครบ')});
+
+/* ---------- export & print ---------- */
+function exportFile(){
+  persistNow();
+  let out=data;
+  if(PID){const e=findEmp(PID);out={...data,employees:e?[e]:[]}}
+  const json=JSON.stringify(out).replace(/</g,'\\u003c');
+  const html=PRISTINE.replace(/<script type="application\/json" id="embeddedData">[\s\S]*?<\/script>/,()=>'<script type="application/json" id="embeddedData">'+json+'<\/script>');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));
+  const e=curEmp();a.download=`OT-${e&&VIEW==='emp'?(e.employeeId||e.name||'emp').replace(/[^\w฀-๿-]+/g,'_')+'-':''}${today()}.html`;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  toast('ดาวน์โหลดไฟล์พร้อมข้อมูลแล้ว ส่งไฟล์นี้ต่อทาง LINE หรืออีเมลได้เลย')}
+function printMarkup(r,e){
+  const w=r.snap||e,s=r.sig,rows=r.rows.length?r.rows:[{}],h=sumH(r.rows,null),t=dh(h);
+  const L=(th,en,v,fl)=>`<span class="lb">${th}<small>${en}</small></span><span class="fl" style="flex:${fl||1}">${esc(v)}</span>`;
+  const sg=(k,en)=>{const v=s[k];return `<div><div class="box">${v&&okImg(v.img)?`<img src="${v.img}" alt="">`:''}${v?`<span>${esc(v.name)}</span>`:''}</div><div>${en}</div><div class="r">${L('Date','',v?v.date:'')}</div></div>`};
+  return `<div class="pp"><div class="top"><span>Book No.<span class="red">${esc(r.book)}</span></span><span>No.<span class="red">${esc(r.no)}</span></span></div>
+<div class="org2">Rawi Warin Resort &amp; Spa</div><h1>แบบฟอร์มขอทำงานล่วงเวลา / Accumulated OT</h1>
+<div class="r"><span style="flex:2"></span>${L('วันที่/','Date',thD(r.reqDate))}</div>
+<div class="r">${L('ชื่อ-นามสกุล','Name – Surname',w.name,2)}${L('รหัสพนักงาน','Employee ID',w.employeeId)}${L('ตำแหน่ง','Position',w.position)}</div>
+<div class="r">${L('แผนก /','Department',w.department,2)}<span class="lb">มีความประสงค์ดังนี้</span><span style="flex:1"></span></div>
+${rows.map(x=>`<div class="r">${L('ทำงานเมื่อวันที่','From Date',x.date?thD(x.date):'',2)}${L('จากเวลา','Time',x.from||'')}<span class="lb">น.</span>${L('ถึงเวลา','To',x.to||'')}<span class="lb">น.</span></div>`).join('')}
+<div class="r">${L('รวมเป็น','Total',h?t.d:'')}${L('วัน','Day',h?fh(t.r):'')}<span class="lb">ชั่วโมง<small>Hours</small></span><span style="flex:2"></span></div>
+<div class="r">${L('เหตุผลการ/','Reasons',r.reason,6)}</div>
+<div class="r"><span class="lb">จึงเรียนมาเพื่ออนุมัติ / For your approval</span></div>
+<div class="sg">${sg('employee',"Employee's Signature")}${sg('head',"Dept. Head's Signature")}${sg('hr','HR. Signature')}</div></div>`}
+function printSlip(){const e=curEmp(),r=curSlip();if(!r)return;
+  $('#printArea').innerHTML=printMarkup(r,e);$('#pageStyle').textContent='@page{size:A5 landscape;margin:8mm}';document.body.classList.add('printing-slip');
+  setTimeout(()=>window.print(),60)}
+window.addEventListener('afterprint',()=>{document.body.classList.remove('printing-slip');$('#pageStyle').textContent='';$('#printArea').innerHTML=''});
+
+/* ---------- events ---------- */
+$('#fCyc').addEventListener('change',()=>{if(VIEW==='emp'){const e=curEmp();const f=e?e.requests.filter(r=>slipIn(r,cyc())).sort(byNo)[0]:null;if(!curSlip()||!slipIn(curSlip(),cyc()))SEL_SLIP=f?f.id:null}renderAll()});
+$('#homeDept').addEventListener('change',renderHome);
+$('#homeEmp').addEventListener('change',()=>{$('#homeGo').disabled=!$('#homeEmp').value});
+$('#homeGo').addEventListener('click',()=>{if($('#homeEmp').value)enterEmp($('#homeEmp').value)});
+$('#homeAdd').addEventListener('click',addEmployee);
+const rowOpen=(sel,attr,fn)=>{$(sel).addEventListener('click',ev=>{const tr=ev.target.closest(`tr[${attr}]`);if(tr)fn(tr.getAttribute(attr))});
+  $(sel).addEventListener('keydown',ev=>{const tr=ev.target.closest(`tr[${attr}]`);if(tr&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();fn(tr.getAttribute(attr))}})};
+rowOpen('#accBody','data-emp',enterEmp);rowOpen('#slipList','data-slip',selectSlip);
+$('#backBtn').addEventListener('click',goHome);
+[['#eName','name'],['#eEmp','employeeId'],['#eDept','department'],['#ePos','position']].forEach(([s,k])=>$(s).addEventListener('input',ev=>{const e=curEmp();if(!e)return;e[k]=ev.target.value;touchEmp()}));
+$('#linkBtn').addEventListener('click',()=>{const e=curEmp();if(!e)return;const box=$('#linkBox');
+  if(location.protocol==='file:'){$('#linkMsg').textContent='ลิงก์ส่วนตัวใช้ได้เมื่อเปิดระบบจากเว็บ Netlify เท่านั้น ตอนนี้เปิดจากไฟล์ในเครื่อง';$('#linkTxt').hidden=true;$('#copyBtn').hidden=true;box.hidden=false;return}
+  const q=new URLSearchParams({emp:e.id,n:e.name,eid:e.employeeId,d:e.department,p:e.position});
+  $('#linkMsg').textContent=`ลิงก์ส่วนตัวของ ${e.name||'พนักงาน'}:`;$('#linkTxt').hidden=false;$('#copyBtn').hidden=false;
+  $('#linkTxt').value=`${location.origin}${location.pathname}?${q}`;box.hidden=false;$('#linkTxt').select()});
+$('#copyBtn').addEventListener('click',async()=>{const t=$('#linkTxt');t.select();
+  try{await navigator.clipboard.writeText(t.value);toast('คัดลอกลิงก์แล้ว')}catch(e){try{document.execCommand('copy');toast('คัดลอกลิงก์แล้ว')}catch(_){toast('กดค้างที่ช่องลิงก์แล้วเลือกคัดลอก')}}});
+$('#delEmp').addEventListener('click',async()=>{const e=curEmp();if(!e)return;
+  if(!await ask(`ลบพนักงาน “${e.name||'(ยังไม่ระบุชื่อ)'}” และใบขอ OT ทั้งหมด ${e.requests.length} ใบ? ลบแล้วกู้คืนไม่ได้`,'ลบพนักงาน'))return;
+  data.employees=data.employees.filter(x=>x.id!==e.id);persistNow();goHome();toast('ลบพนักงานแล้ว')});
+$('#newSlip').addEventListener('click',newSlip);
+$('#delSlip').addEventListener('click',async()=>{const e=curEmp(),r=curSlip();if(!r)return;
+  if(!await ask(`ลบใบขอ OT เลขที่ ${r.no}? ลบแล้วกู้คืนไม่ได้`,'ลบใบนี้'))return;
+  e.requests=e.requests.filter(x=>x.id!==r.id);SEL_SLIP=null;persistNow();renderEmp();toast('ลบใบขอ OT แล้ว')});
+[['#iBook','book'],['#iNo','no'],['#iDate','reqDate'],['#iReason','reason']].forEach(([s,k])=>$(s).addEventListener('input',ev=>{const r=curSlip();if(!r)return;r[k]=ev.target.value;if(k==='book')data.book=ev.target.value;touchSlip()}));
+$('#rowsBody').addEventListener('input',ev=>{const r=curSlip(),tr=ev.target.closest('tr[data-i]'),k=ev.target.dataset.k;if(!r||!tr||!k)return;r.rows[+tr.dataset.i][k]=ev.target.value;renderTotal();touchSlip()});
+$('#rowsBody').addEventListener('click',ev=>{const b=ev.target.closest('[data-del]'),r=curSlip();if(!b||!r)return;r.rows.splice(+b.dataset.del,1);renderRows();touchSlip()});
+$('#addRow').addEventListener('click',()=>{const r=curSlip();if(!r)return;const last=r.rows[r.rows.length-1];let nd=today();
+  if(last&&parseD(last.date)){const d=parseD(last.date);d.setDate(d.getDate()+1);nd=iso(d)}
+  r.rows.push({date:nd,from:last?last.from:'17:00',to:last?last.to:'20:00'});renderRows();touchSlip()});
+$('#sigs').addEventListener('click',async ev=>{const r=curSlip();if(!r)return;
+  const sb=ev.target.closest('[data-sign]'),ub=ev.target.closest('[data-unsign]');
+  if(sb)openPad(sb.dataset.sign);
+  if(ub){const ro=ROLES.find(x=>x.k===ub.dataset.unsign);if(!await ask(`ยกเลิกลายเซ็นของ${ro.th}ในใบเลขที่ ${r.no}?`,'ยกเลิกลายเซ็น'))return;
+    r.sig[ro.k]=null;if(ro.k==='employee')r.snap=null;r.updatedAt=Date.now();persistNow();renderSlipList();renderSlip()}});
+$('#exportBtn').addEventListener('click',exportFile);
+$('#printBtn').addEventListener('click',()=>{if(VIEW==='emp'&&curSlip())printSlip();else window.print()});
+$('#printSlip').addEventListener('click',printSlip);
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('#padOv').hidden)$('#padOv').hidden=true});
+window.addEventListener('beforeunload',()=>{if(saveT)persistNow()});
+
+/* ---------- start ---------- */
+$('#fCyc').value=cycFor(today());
+load();renderAll();
+}
+</script>
+</body>
+</html>
