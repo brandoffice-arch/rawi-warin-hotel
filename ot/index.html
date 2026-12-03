@@ -45,7 +45,7 @@ input:disabled,textarea:disabled,select:disabled{background:var(--card2);color:v
 .sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;margin-bottom:18px}
 .card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:8px;padding:12px 14px}
 .card .n{font:700 25px/1.2 'Kanit',sans-serif;white-space:nowrap}.card .l{font-size:13.5px;color:var(--soft)}
-.c-hours{border-left-color:var(--gold)}.c-head{border-left-color:var(--amber)}.c-hr{border-left-color:var(--blue)}.c-done{border-left-color:var(--green)}
+.c-hours{border-left-color:var(--gold)}.c-head{border-left-color:var(--amber)}.c-hr{border-left-color:var(--blue)}.c-gm{border-left-color:#7A6C93}.c-done{border-left-color:var(--green)}
 .panel,.emp-card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:18px}
 .panel-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--card2)}
 .panel-h h2{margin:0;font-size:18px;font-weight:600}
@@ -62,7 +62,7 @@ tr.click{cursor:pointer}tr.click:hover{background:#FAFAF8}tr.sel{background:var(
 .no{font-family:'Kanit',sans-serif;color:var(--red);font-weight:600;white-space:nowrap}
 .muted{color:var(--muted);font-size:13.5px}
 .chip{display:inline-block;border-radius:20px;padding:3px 11px;font-size:13.5px;font-weight:600;white-space:nowrap}
-.st-draft{background:var(--card2);color:var(--soft);border:1px solid var(--line)}.st-head{background:var(--amberbg);color:var(--amber)}.st-hr{background:var(--bluebg);color:var(--blue)}.st-done{background:var(--greenbg);color:var(--green)}
+.st-draft{background:var(--card2);color:var(--soft);border:1px solid var(--line)}.st-head{background:var(--amberbg);color:var(--amber)}.st-hr{background:var(--bluebg);color:var(--blue)}.st-gm{background:#EFEAF3;color:#6A5C83}.st-done{background:var(--greenbg);color:var(--green)}
 .meter{height:6px;background:var(--line);border-radius:3px;margin-top:5px;overflow:hidden}.meter b{display:block;height:100%;background:var(--gold)}
 .empty{text-align:center;padding:36px 16px;color:var(--soft)}.empty .kn{font-size:18px;color:var(--ink);margin-bottom:4px}
 .emp-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 18px;background:var(--card2);border-top:1px solid var(--line)}
@@ -88,9 +88,10 @@ fieldset{border:0;padding:0;margin:0}
 .total b{font:700 30px/1 'Kanit',sans-serif}.total .u{color:var(--soft);font-size:14.5px}
 .approve{margin:16px 0 0;font-weight:700}
 .lock{font-size:14.5px;color:var(--amber);background:var(--amberbg);border-radius:8px;padding:9px 12px;margin:0 0 12px}
-.sigs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--ink);margin-top:14px}
-.sig{padding:14px 12px 4px}.sig+.sig{border-left:1px solid var(--line)}
-.sig-l{font-size:14px;font-weight:700;color:var(--soft);margin-bottom:8px}.sig-l small{font-weight:400;color:var(--muted)}
+.sigs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--ink);margin-top:14px}
+.sig{padding:14px 12px 4px;border-left:1px solid var(--line)}.sig:first-child{border-left:0}
+@media(max-width:900px){.sigs{grid-template-columns:repeat(2,minmax(0,1fr))}.sig:nth-child(odd){border-left:0}.sig:nth-child(n+3){border-top:1px solid var(--line)}}
+.sig-l{font-size:14px;font-weight:700;color:var(--soft);margin-bottom:8px}.sig-l small{display:block;font-weight:400;color:var(--muted)}
 .sig-box{border:1px dashed var(--line);border-radius:8px;min-height:124px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;text-align:center;gap:4px;margin-bottom:8px}
 .sig-box.signed{border-style:solid;border-color:#E6D2A0;background:var(--goldbg)}
 .sig-box img{max-width:100%;height:62px;object-fit:contain}
@@ -117,7 +118,7 @@ fieldset{border:0;padding:0;margin:0}
   .toolbar,.share-note,.home-picker,button,.link-box,.pbanner{display:none!important}
   .panel,.card,.emp-card{break-inside:avoid}
 }
-@media(max-width:760px){.who-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sigs{grid-template-columns:minmax(0,1fr)}.sig+.sig{border-left:0;border-top:1px solid var(--line)}.dateline .f{width:100%}}
+@media(max-width:760px){.who-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sigs{grid-template-columns:minmax(0,1fr)}.sig{border-left:0!important}.sig+.sig{border-top:1px solid var(--line)}.dateline .f{width:100%}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding:10px 12px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft);font-size:13px}.stack td:empty{display:none}.stack td.full{padding-inline-start:0}.stack td.full::before{display:none}.rows.stack tr{padding-inline:0}.hcell{text-align:start}.emp-head .meta-field{flex:1 1 140px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
@@ -233,8 +234,9 @@ const DEPTS=['HR','BRAND/ARTIST','ACCOUNTING','PURCHASING','FB','SALE','FRONT','
 const ROLES=[
   {k:'employee',th:'พนักงาน',en:"Employee's Signature",act:'ลงนามพนักงาน',cls:'btn-gold',need:null},
   {k:'head',th:'หัวหน้าแผนก',en:"Dept. Head's Signature",act:'ลงนามอนุมัติ',cls:'btn-primary',need:'employee'},
-  {k:'hr',th:'ฝ่ายบุคคล',en:'HR. Signature',act:'ลงนามรับทราบ',cls:'btn-primary',need:'head'}];
-const ST={draft:['ร่าง','st-draft'],head:['รอหัวหน้าแผนก','st-head'],hr:['รอฝ่ายบุคคล','st-hr'],done:['อนุมัติครบ','st-done']};
+  {k:'hr',th:'ฝ่ายบุคคล',en:'HR. Signature',act:'ลงนามรับทราบ',cls:'btn-primary',need:'head'},
+  {k:'gm',th:'ผู้จัดการทั่วไป',en:"General Manager's Signature",act:'ลงนามอนุมัติ (GM)',cls:'btn-primary',need:'hr'}];
+const ST={draft:['ร่าง','st-draft'],head:['รอหัวหน้าแผนก','st-head'],hr:['รอฝ่ายบุคคล','st-hr'],gm:['รอผู้จัดการทั่วไป','st-gm'],done:['อนุมัติครบ','st-done']};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -248,7 +250,7 @@ const rowH=r=>{const a=mins(r&&r.from),b=mins(r&&r.to);if(a==null||b==null)retur
 const fh=h=>(Math.round(h*100)/100).toLocaleString('th-TH',{maximumFractionDigits:2});
 const dh=h=>{const d=Math.floor(h/HPD+1e-9);return{d,r:Math.round((h-d*HPD)*100)/100}};
 const dhTxt=h=>{const x=dh(h);return `${x.d} วัน ${fh(x.r)} ชม.`};
-const stOf=r=>{const s=r.sig||{};return !s.employee?'draft':!s.head?'head':!s.hr?'hr':'done'};
+const stOf=r=>{const s=r.sig||{};return !s.employee?'draft':!s.head?'head':!s.hr?'hr':!s.gm?'gm':'done'};
 const okImg=u=>typeof u==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(u);
 const cycOf=ym=>{if(!/^\d{4}-\d{2}$/.test(ym||''))return null;const[y,m]=ym.split('-').map(Number);let sy=y,sm=m-1;if(sm<1){sm=12;sy--}return{start:`${sy}-${pad(sm)}-26`,end:`${y}-${pad(m)}-25`}};
 const cycFor=ds=>{const d=parseD(ds)||new Date();let y=d.getFullYear(),m=d.getMonth()+1;if(d.getDate()>=26){m++;if(m>12){m=1;y++}}return `${y}-${pad(m)}`};
@@ -270,7 +272,7 @@ function norm(d){
   o.employees=(Array.isArray(d.employees)?d.employees:[]).filter(e=>e&&e.id).map(e=>({id:String(e.id),employeeId:String(e.employeeId||''),name:String(e.name||''),department:String(e.department||''),position:String(e.position||''),updatedAt:+e.updatedAt||0,
     requests:(Array.isArray(e.requests)?e.requests:[]).filter(r=>r&&r.id).map(r=>({id:String(r.id),no:String(r.no||''),book:String(r.book||''),reqDate:String(r.reqDate||''),
       rows:(Array.isArray(r.rows)?r.rows:[]).map(x=>({date:String(x.date||''),from:String(x.from||''),to:String(x.to||'')})),reason:String(r.reason||''),
-      sig:{employee:sg(r.sig&&r.sig.employee),head:sg(r.sig&&r.sig.head),hr:sg(r.sig&&r.sig.hr)},snap:r.snap&&typeof r.snap==='object'?r.snap:null,createdAt:+r.createdAt||0,updatedAt:+r.updatedAt||0}))}));
+      sig:{employee:sg(r.sig&&r.sig.employee),head:sg(r.sig&&r.sig.head),hr:sg(r.sig&&r.sig.hr),gm:sg(r.sig&&r.sig.gm)},snap:r.snap&&typeof r.snap==='object'?r.snap:null,createdAt:+r.createdAt||0,updatedAt:+r.updatedAt||0}))}));
   return o}
 function merge(a,b){let n=0;
   b.employees.forEach(be=>{const ae=a.employees.find(e=>e.id===be.id);
@@ -318,7 +320,7 @@ function renderHome(){
   es.value=emps.some(e=>e.id===ev)?ev:'';$('#homeGo').disabled=!es.value;
   const rows=[];emps.forEach(e=>e.requests.forEach(r=>{if(slipIn(r,c))rows.push({e,h:sumH(r.rows,c),s:stOf(r)})}));
   const tot=rows.reduce((s,r)=>s+r.h,0),cnt=k=>rows.filter(r=>r.s===k).length;
-  $('#homeSum').innerHTML=[[rows.length,'ใบขอ OT',''],[fh(tot)+' ชม.','รวม = '+dhTxt(tot),'c-hours'],[cnt('head'),'รอหัวหน้าแผนก','c-head'],[cnt('hr'),'รอฝ่ายบุคคล','c-hr'],[cnt('done'),'อนุมัติครบ','c-done']]
+  $('#homeSum').innerHTML=[[rows.length,'ใบขอ OT',''],[fh(tot)+' ชม.','รวม = '+dhTxt(tot),'c-hours'],[cnt('head'),'รอหัวหน้าแผนก','c-head'],[cnt('hr'),'รอฝ่ายบุคคล','c-hr'],[cnt('gm'),'รอผู้จัดการทั่วไป','c-gm'],[cnt('done'),'อนุมัติครบ','c-done']]
     .map(([n,l,k])=>`<div class="card ${k}"><div class="n">${esc(n)}</div><div class="l">${esc(l)}</div></div>`).join('');
   const g=new Map();rows.forEach(({e,h,s})=>{const a=g.get(e.id)||{e,n:0,h:0,ok:0};a.n++;a.h+=h;if(s==='done')a.ok+=h;g.set(e.id,a)});
   const acc=[...g.values()].sort((a,b)=>b.h-a.h),max=Math.max(1,...acc.map(a=>a.h));
@@ -361,7 +363,7 @@ function renderSigs(){const r=curSlip(),s=r.sig;
     if(v)box=`<div class="sig-box signed">${okImg(v.img)?`<img src="${v.img}" alt="ลายเซ็น">`:''}<div class="who">${esc(v.name)}</div><div class="when">Date ${esc(v.date)}</div></div>${next?'':`<button type="button" class="btn btn-ghost btn-sm" data-unsign="${ro.k}">ยกเลิกลายเซ็น</button>`}`;
     else if(prev)box=`<div class="sig-box"><button type="button" class="btn ${ro.cls}" data-sign="${ro.k}">${ro.act}</button></div>`;
     else box=`<div class="sig-box"><span class="wait">รอ${ROLES[i-1].th}ลงนามก่อน</span></div>`;
-    return `<div class="sig"><div class="sig-l">${ro.th} <small>/ ${ro.en}</small></div>${box}</div>`}).join('')}
+    return `<div class="sig"><div class="sig-l">${ro.th}<small>${ro.en}</small></div>${box}</div>`}).join('')}
 function touchSlip(){const r=curSlip();if(!r)return;r.updatedAt=Date.now();queueSave();renderSlipList()}
 function touchEmp(){const e=curEmp();if(!e)return;e.updatedAt=Date.now();queueSave();renderWho();if(PID)$('#pTitle').textContent=`🔒 มุมมองส่วนตัวของ ${e.name||'พนักงาน'}`}
 
@@ -370,7 +372,7 @@ function addEmployee(){const e={id:uid('emp'),employeeId:'',name:'พนัก�
   data.employees.push(e);persistNow();enterEmp(e.id);$('#eName').focus();$('#eName').select()}
 function newSlip(){const e=curEmp();if(!e)return;
   const maxNo=Math.max(data.lastNo,...data.employees.flatMap(x=>x.requests.map(r=>parseInt(r.no,10)||0)));data.lastNo=maxNo+1;
-  const r={id:uid('ot'),no:String(data.lastNo).padStart(4,'0'),book:data.book||'A 001',reqDate:today(),rows:[{date:today(),from:'17:00',to:'20:00'}],reason:'',sig:{employee:null,head:null,hr:null},snap:null,createdAt:Date.now(),updatedAt:Date.now()};
+  const r={id:uid('ot'),no:String(data.lastNo).padStart(4,'0'),book:data.book||'A 001',reqDate:today(),rows:[{date:today(),from:'17:00',to:'20:00'}],reason:'',sig:{employee:null,head:null,hr:null,gm:null},snap:null,createdAt:Date.now(),updatedAt:Date.now()};
   e.requests.push(r);SEL_SLIP=r.id;if(!slipIn(r,cyc()))$('#fCyc').value=cycFor(today());
   persistNow();renderAll();$('#slip').scrollIntoView({behavior:'smooth',block:'start'})}
 function selectSlip(id){SEL_SLIP=id;renderSlipList();renderSlip();$('#slip').scrollIntoView({behavior:'smooth',block:'start'})}
@@ -402,7 +404,7 @@ $('#padOk').addEventListener('click',()=>{const e=curEmp(),r=curSlip();if(!r)ret
   r.sig[padRole]={name,img:sigPng(),date:new Date().toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'}),at:Date.now()};
   if(padRole==='employee')r.snap={name:e.name,employeeId:e.employeeId,position:e.position,department:e.department};
   $('#padOv').hidden=true;r.updatedAt=Date.now();persistNow();renderSlipList();renderSlip();
-  toast(padRole==='employee'?'ลงนามแล้ว ดาวน์โหลดไฟล์พร้อมข้อมูลส่งให้หัวหน้าแผนกได้เลย':padRole==='head'?'หัวหน้าแผนกอนุมัติแล้ว ส่งต่อฝ่ายบุคคล':'ฝ่ายบุคคลรับทราบแล้ว ใบนี้อนุมัติครบ')});
+  toast(padRole==='employee'?'ลงนามแล้ว ดาวน์โหลดไฟล์พร้อมข้อมูลส่งให้หัวหน้าแผนกได้เลย':padRole==='head'?'หัวหน้าแผนกอนุมัติแล้ว ส่งต่อฝ่ายบุคคล':padRole==='hr'?'ฝ่ายบุคคลรับทราบแล้ว ส่งต่อผู้จัดการทั่วไป':'ผู้จัดการทั่วไปอนุมัติแล้ว ใบนี้อนุมัติครบ')});
 
 /* ---------- export & print ---------- */
 function exportFile(){
@@ -428,7 +430,7 @@ ${rows.map(x=>`<div class="r">${L('ทำงานเมื่อวันที
 <div class="r">${L('รวมเป็น','Total',h?t.d:'')}${L('วัน','Day',h?fh(t.r):'')}<span class="lb">ชั่วโมง<small>Hours</small></span><span style="flex:2"></span></div>
 <div class="r">${L('เหตุผลการ/','Reasons',r.reason,6)}</div>
 <div class="r"><span class="lb">จึงเรียนมาเพื่ออนุมัติ / For your approval</span></div>
-<div class="sg">${sg('employee',"Employee's Signature")}${sg('head',"Dept. Head's Signature")}${sg('hr','HR. Signature')}</div></div>`}
+<div class="sg">${sg('employee',"Employee's Signature")}${sg('head',"Dept. Head's Signature")}${sg('hr','HR. Signature')}${sg('gm',"General Manager's Signature")}</div></div>`}
 function printSlip(){const e=curEmp(),r=curSlip();if(!r)return;
   $('#printArea').innerHTML=printMarkup(r,e);$('#pageStyle').textContent='@page{size:A5 landscape;margin:8mm}';document.body.classList.add('printing-slip');
   setTimeout(()=>window.print(),60)}
