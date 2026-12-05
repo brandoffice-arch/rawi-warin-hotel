@@ -145,6 +145,7 @@ fieldset{border:0;padding:0;margin:0}fieldset:disabled .x,fieldset:disabled #add
     <label>รอบตัดวัน (26 – 25)<input type="month" id="fCyc"></label>
     <span class="period" id="cycLbl"></span>
     <div class="spacer"></div>
+    <button class="btn btn-ghost btn-sm refreshBtn" type="button">↻ รีเฟรช</button>
     <button class="btn btn-gold btn-sm" id="exportBtn">⬇️ ดาวน์โหลดไฟล์พร้อมข้อมูล</button>
     <button class="btn btn-ghost btn-sm" id="printBtn">🖨️ พิมพ์ / บันทึกเป็น PDF</button>
   </div>
@@ -185,7 +186,7 @@ fieldset{border:0;padding:0;margin:0}fieldset:disabled .x,fieldset:disabled #add
     </div>
 
     <article class="slip" id="slip" hidden>
-      <div class="slip-bar"><span class="chip" id="stChip"></span><div class="spacer"></div><button class="btn btn-gold btn-sm" id="shareBtn">🔗 ส่งลิงก์ให้เซ็นต่อ</button><button class="btn btn-ghost btn-sm" id="printSlip">🖨️ พิมพ์ใบนี้</button><button class="btn btn-danger btn-sm" id="delSlip">ลบใบนี้</button></div>
+      <div class="slip-bar"><span class="chip" id="stChip"></span><div class="spacer"></div><button class="btn btn-ghost btn-sm refreshBtn" type="button">↻ รีเฟรช</button><button class="btn btn-gold btn-sm" id="shareBtn">🔗 ส่งลิงก์ให้เซ็นต่อ</button><button class="btn btn-ghost btn-sm" id="printSlip">🖨️ พิมพ์ใบนี้</button><button class="btn btn-danger btn-sm" id="delSlip">ลบใบนี้</button></div>
       <div class="share-box" id="shareBox" hidden><div id="shareMsg"></div><div class="share-row" id="shareRow"><input id="shareTxt" readonly aria-label="ลิงก์สำหรับส่งต่อ"><button class="btn btn-primary btn-sm" id="shareCopy">คัดลอกลิงก์</button><button class="btn btn-gold btn-sm" id="shareNative" hidden>ส่งต่อ (LINE / อีเมล)</button></div></div>
       <p class="lock" id="lockNote" hidden>พนักงานลงนามแล้ว ข้อมูลในใบจึงถูกล็อก ถ้าต้องแก้ ให้ยกเลิกลายเซ็นพนักงานก่อน (ทำได้เมื่อหัวหน้าแผนกยังไม่ลงนาม)</p>
       <fieldset id="fs">
@@ -530,6 +531,7 @@ $('#shareCopy').addEventListener('click',async()=>{const t=$('#shareTxt');t.sele
 $('#shareNative').addEventListener('click',()=>{const r=curSlip();if(!r||typeof navigator.share!=='function')return;
   navigator.share({title:`ใบขอ OT เลขที่ ${r.no}`,text:$('#shareMsg').textContent,url:$('#shareTxt').value}).catch(()=>{})});
 window.addEventListener('hashchange',()=>{if(/^#s=/.test(location.hash))location.reload()});
+document.querySelectorAll('.refreshBtn').forEach(b=>b.addEventListener('click',()=>{persistNow();try{sessionStorage.setItem('ot_refreshed',JSON.stringify({v:VIEW,e:SEL_EMP,s:SEL_SLIP,c:$('#fCyc').value}))}catch(e){}location.reload()}));
 $('#exportBtn').addEventListener('click',exportFile);
 $('#printBtn').addEventListener('click',()=>{if(VIEW==='emp'&&curSlip())printSlip();else window.print()});
 $('#printSlip').addEventListener('click',printSlip);
@@ -538,7 +540,9 @@ window.addEventListener('beforeunload',()=>{if(saveT)persistNow()});
 
 /* ---------- start ---------- */
 $('#fCyc').value=cycFor(today());
+let RST=null;try{const t=sessionStorage.getItem('ot_refreshed');if(t){sessionStorage.removeItem('ot_refreshed');RST=JSON.parse(t);setTimeout(()=>toast('อัปเดตข้อมูลล่าสุดแล้ว'),400)}}catch(e){}
 load();
+if(RST&&!PID&&!/^#s=/.test(location.hash)&&RST.v==='emp'&&findEmp(RST.e)){VIEW='emp';SEL_EMP=RST.e;SEL_SLIP=RST.s;if(typeof RST.c==='string')$('#fCyc').value=RST.c}
 if(/^#s=/.test(location.hash)){VIEW='none';renderAll();loadShare().then(ok=>{if(!ok)VIEW=PID?'emp':'home';renderAll();window.scrollTo(0,0)})}
 else renderAll();
 }
