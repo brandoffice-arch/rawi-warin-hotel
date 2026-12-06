@@ -272,7 +272,25 @@ const byNo=(a,b)=>(parseInt(b.no,10)||0)-(parseInt(a.no,10)||0)||b.createdAt-a.c
 const deptOpts=(sel,val,first)=>{const all=DEPTS.concat(val&&!DEPTS.includes(val)?[val]:[]);sel.innerHTML=`<option value="">${first}</option>`+all.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('');sel.value=val||''};
 
 const params=new URLSearchParams(location.search);
-const PID=params.get('emp');
+/* short personal link: ?u=<base64url> — Thai/ASCII packed 1 byte per character */
+const B64U={e:b=>btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),
+  d:t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))};
+function packEmp(e){
+  const bytes=[],idp=/^emp_/.test(e.id)?e.id.slice(4):'!'+e.id,di=DEPTS.indexOf(e.department);
+  const f=[idp,e.name||'',e.employeeId||'',di>=0?String.fromCharCode(1+di):(e.department||''),e.position||''];
+  while(f.length>1&&!f[f.length-1])f.pop();
+  for(let i=0;i<f.length;i++){if(i)bytes.push(31);
+    for(const ch of f[i].replace(/[\u0000-\u001f]/g,i===3?'$&':'')){const c=ch.codePointAt(0);
+      if(c<128)bytes.push(c);else if(c>=0x0E00&&c<0x0E80)bytes.push(128+c-0x0E00);else return null}}
+  return B64U.e(bytes)}
+function unpackEmp(t){
+  const b=B64U.d(t),f=[''];for(const x of b){if(x===31)f.push('');else f[f.length-1]+=String.fromCharCode(x<128?x:0x0E00+x-128)}
+  const [idp,name='',eid='',dp='',pos='']=f;if(!idp)return null;
+  const dept=dp.length===1&&dp.charCodeAt(0)<32?(DEPTS[dp.charCodeAt(0)-1]||''):dp;
+  return {id:idp[0]==='!'?idp.slice(1):'emp_'+idp,name,employeeId:eid,department:dept,position:pos}}
+let PINFO=null;try{if(params.get('u'))PINFO=unpackEmp(params.get('u'))}catch(e){}
+if(!PINFO&&params.get('emp'))PINFO={id:params.get('emp'),name:params.get('n')||'',employeeId:params.get('eid')||'',department:params.get('d')||'',position:params.get('p')||''};
+const PID=PINFO?PINFO.id:null;
 let data=emptyData(),VIEW='home',SEL_EMP=null,SEL_SLIP=null,saveT=null,SHARE=false;
 const signedHere=new Set();
 const sigCount=r=>['employee','head','hr','gm'].filter(k=>r.sig&&r.sig[k]).length;
@@ -325,7 +343,7 @@ function load(){
   if(local)$('#lastSaved').textContent='บันทึกล่าสุด '+new Date(local.savedAt||Date.now()).toLocaleString('th-TH');
   if(PID){
     let e=findEmp(PID);
-    if(!e&&params.get('n')){e={id:PID,employeeId:params.get('eid')||'',name:params.get('n')||'',department:params.get('d')||'',position:params.get('p')||'',updatedAt:0,requests:[]};data.employees.push(e);persistNow()}
+    if(!e&&(PINFO.name||PINFO.employeeId)){e={...PINFO,updatedAt:0,requests:[]};data.employees.push(e);persistNow()}
     VIEW='emp';SEL_EMP=PID;const first=e?e.requests.filter(r=>slipIn(r,cyc())).sort(byNo)[0]:null;SEL_SLIP=first?first.id:null}}
 async function loadShare(){
   const m=location.hash.match(/^#s=([01][A-Za-z0-9_-]+)$/);if(!m)return false;
@@ -504,8 +522,8 @@ rowOpen('#accBody','data-emp',enterEmp);rowOpen('#slipList','data-slip',selectSl
 $('#backBtn').addEventListener('click',goHome);
 [['#eName','name'],['#eEmp','employeeId'],['#eDept','department'],['#ePos','position']].forEach(([s,k])=>$(s).addEventListener('input',ev=>{const e=curEmp();if(!e)return;e[k]=ev.target.value;touchEmp()}));
 $('#linkBtn').addEventListener('click',()=>{const e=curEmp();if(!e)return;const box=$('#linkBox');
-  if(location.protocol==='file:'){$('#linkMsg').textContent='ลิงก์ส่วนตัวใช้ได้เมื่อเปิดระบบจากเว็บ Netlify เท่านั้น ตอนนี้เปิดจากไฟล์ในเครื่อง';$('#linkTxt').hidden=true;$('#copyBtn').hidden=true;box.hidden=false;return}
-  const q=new URLSearchParams({emp:e.id,n:e.name,eid:e.employeeId,d:e.department,p:e.position});
+  if(location.protocol==='file:'){$('#linkMsg').textContent='ลิงก์ส่วนตัวใช้ได้เมื่อเปิดระบบจากเว็บเท่านั้น ตอนนี้เปิดจากไฟล์ในเครื่อง';$('#linkTxt').hidden=true;$('#copyBtn').hidden=true;box.hidden=false;return}
+  const u=packEmp(e),q=u?'u='+u:new URLSearchParams({emp:e.id,n:e.name,eid:e.employeeId,d:e.department,p:e.position});
   $('#linkMsg').textContent=`ลิงก์ส่วนตัวของ ${e.name||'พนักงาน'}:`;$('#linkTxt').hidden=false;$('#copyBtn').hidden=false;
   $('#linkTxt').value=`${location.origin}${location.pathname}?${q}`;box.hidden=false;$('#linkTxt').select()});
 $('#copyBtn').addEventListener('click',async()=>{const t=$('#linkTxt');t.select();
