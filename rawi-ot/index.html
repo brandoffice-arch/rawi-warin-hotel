@@ -102,7 +102,7 @@ fieldset{border:0;padding:0;margin:0}fieldset:disabled .x,fieldset:disabled #add
 .share-box{background:var(--bluebg);border:1px solid #C9D8E6;border-radius:8px;padding:12px 14px;margin:0 0 12px;font-size:15px;color:var(--ink)}
 .share-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.share-row input{flex:1 1 260px;font-size:14px}
 .sbanner{background:#2F5C86}.sbanner a{color:#fff;font-weight:600;margin-left:auto}
-.share-mode .toolbar,.share-mode .share-note,.share-mode .emp-card,.share-mode #backBtn,.share-mode #delSlip{display:none!important}
+.share-mode .toolbar,.share-mode .share-note,.share-mode .emp-card,.share-mode #backBtn,.share-mode #linkBtn,.share-mode #delSlip{display:none!important}
 .who{font:600 15px 'Kanit',sans-serif}.when{font-size:13.5px;color:var(--soft)}.wait{font-size:14px;color:var(--muted)}
 .ov{position:fixed;inset:0;background:rgba(8,18,30,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:40}
 .modal{background:#fff;border-radius:12px;padding:20px;width:min(560px,100%)}
@@ -149,39 +149,39 @@ fieldset{border:0;padding:0;margin:0}fieldset:disabled .x,fieldset:disabled #add
     <label>รอบตัดวัน (26 – 25)<input type="month" id="fCyc"></label>
     <span class="period" id="cycLbl"></span>
     <div class="spacer"></div>
-    <button class="btn btn-ghost btn-sm refreshBtn" type="button">↻ รีเฟรช</button>
     <button class="btn btn-gold btn-sm" id="exportBtn">⬇️ ดาวน์โหลดไฟล์พร้อมข้อมูล</button>
     <button class="btn btn-ghost btn-sm" id="printBtn">🖨️ พิมพ์ / บันทึกเป็น PDF</button>
   </div>
 
   <section id="homeView">
     <div class="home-picker">
-      <div class="hp-title">เลือกแผนก แล้วเลือกพนักงาน เพื่อเข้าดูและเขียนใบขอ OT</div>
+      <div class="hp-title">① เลือกแผนก &nbsp;→&nbsp; ② กดที่ชื่อพนักงาน เพื่อเข้าหน้าของคนนั้น</div>
       <div class="hp-row">
         <label>แผนก<select id="homeDept"></select></label>
-        <label>พนักงาน<select id="homeEmp"></select></label>
-        <button class="btn btn-primary" id="homeGo">เข้าดูใบ OT</button>
-        <button class="btn btn-gold" id="homeAdd">+ เพิ่มพนักงานใหม่</button>
+        <button class="btn btn-ghost refreshBtn" type="button">↻ อัปเดต / รีเฟรช</button>
+        <button class="btn btn-gold" id="homeAdd" hidden>+ เพิ่มพนักงานใหม่</button>
       </div>
     </div>
-    <div class="sum" id="homeSum"></div>
-    <section class="panel">
-      <div class="panel-h"><h2>ชั่วโมง OT สะสมรายพนักงาน</h2><span class="muted">คิด 9 ชั่วโมง = 1 วัน · กดที่ชื่อเพื่อเปิด</span></div>
-      <table class="stack"><thead><tr><th>พนักงาน</th><th>แผนก</th><th class="num">จำนวนใบ</th><th class="num">ชั่วโมงรวม</th><th class="num">อนุมัติครบ (ชม.)</th><th class="num">คิดเป็น</th></tr></thead><tbody id="accBody"></tbody></table>
-    </section>
+    <section class="panel" id="homeHint"><div class="empty"><div class="kn">เลือกแผนกด้านบนก่อน</div>รายชื่อพนักงานและชั่วโมง OT ของแผนกนั้นจะขึ้นตรงนี้</div></section>
+    <div id="homeData" hidden>
+      <div class="sum" id="homeSum"></div>
+      <section class="panel">
+        <div class="panel-h"><h2 id="listTitle">รายชื่อพนักงาน</h2><span class="muted">กดที่ชื่อเพื่อเข้าหน้าพนักงาน · คิด 9 ชั่วโมง = 1 วัน</span></div>
+        <table class="stack"><thead><tr><th>พนักงาน</th><th>ตำแหน่ง</th><th class="num">ใบในรอบนี้</th><th class="num">ชั่วโมงรวม</th><th class="num">อนุมัติครบ (ชม.)</th><th>สถานะ</th></tr></thead><tbody id="accBody"></tbody></table>
+      </section>
+    </div>
   </section>
 
   <section id="empView" hidden>
     <div class="empty" id="empMissing" hidden><div class="kn">ไม่พบข้อมูลพนักงานสำหรับลิงก์นี้</div>ลิงก์อาจไม่ครบ หรือพนักงานถูกลบออกจากระบบแล้ว ขอลิงก์ใหม่จากฝ่ายบุคคล</div>
     <div id="empBody">
-    <div class="slip-bar"><button class="btn btn-ghost" id="backBtn">← กลับหน้าแรก</button></div>
+    <div class="slip-bar emp-top"><button class="btn btn-ghost" id="backBtn">← กลับไปรายชื่อ</button><div class="spacer"></div><button class="btn btn-ghost refreshBtn" type="button">↻ อัปเดต / รีเฟรช</button><button class="btn btn-primary" id="linkBtn">📋 คัดลอกลิงก์ส่วนตัว</button></div>
     <div class="emp-card">
       <div class="emp-head">
         <label class="meta-field" style="flex:1 1 220px">ชื่อ-นามสกุล<input class="name" id="eName" placeholder="ชื่อ-นามสกุล" autocomplete="off"></label>
         <label class="meta-field">รหัสพนักงาน<input id="eEmp" placeholder="เช่น 1024" autocomplete="off"></label>
         <label class="meta-field">แผนก<select id="eDept"></select></label>
         <label class="meta-field">ตำแหน่ง<input id="ePos" placeholder="เช่น เจ้าหน้าที่" autocomplete="off"></label>
-        <button class="btn btn-ghost btn-sm" id="linkBtn">🔗 ลิงก์ส่วนตัว</button>
         <button class="btn btn-danger btn-sm" id="delEmp">ลบพนักงาน</button>
       </div>
       <div class="link-box" id="linkBox" hidden><span id="linkMsg">ลิงก์ส่วนตัวของพนักงานคนนี้:</span><input id="linkTxt" readonly><button class="btn btn-primary btn-sm" id="copyBtn">คัดลอก</button></div>
@@ -190,7 +190,7 @@ fieldset{border:0;padding:0;margin:0}fieldset:disabled .x,fieldset:disabled #add
     </div>
 
     <article class="slip" id="slip" hidden>
-      <div class="slip-bar"><span class="chip" id="stChip"></span><div class="spacer"></div><button class="btn btn-ghost btn-sm refreshBtn" type="button">↻ รีเฟรช</button><button class="btn btn-gold btn-sm" id="shareBtn">🔗 ส่งลิงก์ให้เซ็นต่อ</button><button class="btn btn-ghost btn-sm" id="printSlip">🖨️ พิมพ์ใบนี้</button><button class="btn btn-danger btn-sm" id="delSlip">ลบใบนี้</button></div>
+      <div class="slip-bar"><span class="chip" id="stChip"></span><div class="spacer"></div><button class="btn btn-gold btn-sm" id="shareBtn">🔗 ส่งลิงก์ให้เซ็นต่อ</button><button class="btn btn-ghost btn-sm" id="printSlip">🖨️ พิมพ์ใบนี้</button><button class="btn btn-danger btn-sm" id="delSlip">ลบใบนี้</button></div>
       <div class="share-box" id="shareBox" hidden><div id="shareMsg"></div><div class="share-row" id="shareRow"><input id="shareTxt" readonly aria-label="ลิงก์สำหรับส่งต่อ"><button class="btn btn-primary btn-sm" id="shareCopy">คัดลอกลิงก์</button><button class="btn btn-gold btn-sm" id="shareNative" hidden>ส่งต่อ (LINE / อีเมล)</button></div></div>
       <p class="lock" id="lockNote" hidden>พนักงานลงนามแล้ว ข้อมูลในใบจึงถูกล็อก ถ้าต้องแก้ ให้ยกเลิกลายเซ็นพนักงานก่อน (ทำได้เมื่อหัวหน้าแผนกยังไม่ลงนาม)</p>
       <fieldset id="fs">
@@ -376,27 +376,34 @@ function renderAll(){
   if(PID){const e=findEmp(PID);$('#pTitle').textContent=e?`🔒 มุมมองส่วนตัวของ ${e.name||'พนักงาน'}`:'🔒 ไม่พบข้อมูลพนักงานสำหรับลิงก์นี้'}
   $('#homeView').hidden=VIEW!=='home';$('#empView').hidden=VIEW!=='emp';
   if(VIEW==='home')renderHome();else if(VIEW==='emp')renderEmp()}
+let HDEPT='';const ALLD='*',NOD='-';
+const byEid=(a,b)=>{const x=a.employeeId||'',y=b.employeeId||'';if(!x!==!y)return x?-1:1;return x.localeCompare(y,'th',{numeric:true})||(a.name||'').localeCompare(b.name||'','th')};
+const inDept=(e,d)=>d===ALLD||(d===NOD?!e.department:e.department===d);
 function renderHome(){
-  const dsel=$('#homeDept');deptOpts(dsel,dsel.value,'-- ทุกแผนก --');
-  const dept=dsel.value,c=cyc();
-  const emps=data.employees.filter(e=>!dept||e.department===dept).sort((a,b)=>(a.name||'').localeCompare(b.name||'','th'));
-  const es=$('#homeEmp'),ev=es.value;
-  es.innerHTML=(emps.length?'<option value="">-- เลือกพนักงาน --</option>':'<option value="">ยังไม่มีพนักงานในแผนกนี้</option>')+emps.map(e=>`<option value="${esc(e.id)}">${esc(e.name||'(ยังไม่ระบุชื่อ)')}${e.employeeId?' · '+esc(e.employeeId):''}${!dept&&e.department?' — '+esc(e.department):''}</option>`).join('');
-  es.value=emps.some(e=>e.id===ev)?ev:'';$('#homeGo').disabled=!es.value;
+  const dsel=$('#homeDept'),E=data.employees,n=d=>E.filter(e=>inDept(e,d)).length;
+  const extra=[...new Set(E.map(e=>e.department).filter(d=>d&&!DEPTS.includes(d)))];
+  dsel.innerHTML='<option value="">-- เลือกแผนก --</option>'+DEPTS.concat(extra).map(d=>`<option value="${esc(d)}">${esc(d)} (${n(d)} คน)</option>`).join('')
+    +(n(NOD)?`<option value="${NOD}">ยังไม่ระบุแผนก (${n(NOD)} คน)</option>`:'')+`<option value="${ALLD}">ทุกแผนก (${E.length} คน)</option>`;
+  dsel.value=HDEPT;if(dsel.value!==HDEPT){HDEPT='';dsel.value=''}
+  const on=!!HDEPT;$('#homeHint').hidden=on;$('#homeData').hidden=!on;$('#homeAdd').hidden=!on;if(!on)return;
+  const c=cyc(),all=HDEPT===ALLD,emps=E.filter(e=>inDept(e,HDEPT)).sort(byEid);
   const rows=[];emps.forEach(e=>e.requests.forEach(r=>{if(slipIn(r,c))rows.push({e,h:sumH(r.rows,c),s:stOf(r)})}));
   const tot=rows.reduce((s,r)=>s+r.h,0),cnt=k=>rows.filter(r=>r.s===k).length;
-  $('#homeSum').innerHTML=[[rows.length,'ใบขอ OT',''],[fh(tot)+' ชม.','รวม = '+dhTxt(tot),'c-hours'],[cnt('head'),'รอหัวหน้าแผนก','c-head'],[cnt('hr'),'รอฝ่ายบุคคล','c-hr'],[cnt('gm'),'รอผู้จัดการทั่วไป','c-gm'],[cnt('done'),'อนุมัติครบ','c-done']]
+  $('#homeSum').innerHTML=[[emps.length+' คน','พนักงานในแผนก',''],[rows.length,'ใบขอ OT ในรอบนี้',''],[fh(tot)+' ชม.','รวม = '+dhTxt(tot),'c-hours'],[cnt('head')+cnt('hr')+cnt('gm'),'รอลงนาม','c-head'],[cnt('done'),'อนุมัติครบ','c-done']]
     .map(([n,l,k])=>`<div class="card ${k}"><div class="n">${esc(n)}</div><div class="l">${esc(l)}</div></div>`).join('');
-  const g=new Map();rows.forEach(({e,h,s})=>{const a=g.get(e.id)||{e,n:0,h:0,ok:0};a.n++;a.h+=h;if(s==='done')a.ok+=h;g.set(e.id,a)});
-  const acc=[...g.values()].sort((a,b)=>b.h-a.h),max=Math.max(1,...acc.map(a=>a.h));
-  $('#accBody').innerHTML=acc.length?acc.map(a=>`<tr class="click" tabindex="0" data-emp="${esc(a.e.id)}"><td><b>${esc(a.e.name||'(ยังไม่ระบุชื่อ)')}</b><div class="muted">${esc(a.e.employeeId)}${a.e.position?' · '+esc(a.e.position):''}</div></td><td>${esc(a.e.department||'—')}</td><td class="num">${a.n}</td><td class="num">${fh(a.h)}<div class="meter"><b style="width:${(a.h/max*100).toFixed(1)}%"></b></div></td><td class="num">${fh(a.ok)}</td><td class="num">${dhTxt(a.ok)}</td></tr>`).join('')
-    :`<tr><td colspan="6" class="full"><div class="empty"><div class="kn">${data.employees.length?'ยังไม่มีใบขอ OT ในรอบนี้':'ยังไม่มีพนักงานในระบบ'}</div>${data.employees.length?'เลือกพนักงานด้านบนเพื่อเขียนใบ หรือเปลี่ยนรอบตัดวัน':'กด “+ เพิ่มพนักงานใหม่” เพื่อเริ่ม'}</div></td></tr>`}
+  const per=new Map(emps.map(e=>[e.id,{n:0,h:0,ok:0,wait:0,draft:0}]));
+  rows.forEach(({e,h,s})=>{const a=per.get(e.id);a.n++;a.h+=h;if(s==='done')a.ok+=h;else if(s==='draft')a.draft++;else a.wait++});
+  $('#listTitle').textContent=all?'รายชื่อพนักงานทุกแผนก':HDEPT===NOD?'รายชื่อพนักงานที่ยังไม่ระบุแผนก':`รายชื่อพนักงาน · แผนก ${HDEPT}`;
+  $('#accBody').innerHTML=emps.length?emps.map(e=>{const a=per.get(e.id);
+    const st=a.wait?`<span class="chip st-head">รอลงนาม ${a.wait} ใบ</span>`:a.draft?`<span class="chip st-draft">ร่าง ${a.draft} ใบ</span>`:a.n?'<span class="chip st-done">อนุมัติครบ</span>':'<span class="muted">ยังไม่มีใบ</span>';
+    return `<tr class="click" tabindex="0" data-emp="${esc(e.id)}"><td><b>${esc(e.name||'(ยังไม่ระบุชื่อ)')}</b><div class="muted">${e.employeeId?'รหัส '+esc(e.employeeId):'ยังไม่มีรหัส'}${all&&e.department?' · '+esc(e.department):''}</div></td><td>${esc(e.position||'—')}</td><td class="num">${a.n}</td><td class="num">${fh(a.h)}</td><td class="num">${fh(a.ok)}<div class="muted">${dhTxt(a.ok)}</div></td><td>${st}</td></tr>`}).join('')
+    :`<tr><td colspan="6" class="full"><div class="empty"><div class="kn">ยังไม่มีพนักงานในแผนกนี้</div>กด “+ เพิ่มพนักงานใหม่” เพื่อเริ่ม</div></td></tr>`}
 function enterEmp(id){const e=findEmp(id);if(!e)return;SEL_EMP=id;VIEW='emp';const f=e.requests.filter(r=>slipIn(r,cyc())).sort(byNo)[0];SEL_SLIP=f?f.id:null;$('#linkBox').hidden=true;renderAll();window.scrollTo(0,0)}
 function goHome(){VIEW='home';SEL_EMP=null;SEL_SLIP=null;renderAll();window.scrollTo(0,0)}
 function renderEmp(){
   const e=curEmp();
   $('#empMissing').hidden=!!e;$('#empBody').hidden=!e;if(!e)return;
-  $('#backBtn').hidden=!!PID;$('#linkBtn').hidden=!!PID;$('#delEmp').hidden=!!PID;
+  $('#backBtn').hidden=!!PID;$('#linkBtn').hidden=!!PID||SHARE;$('#backBtn').textContent=HDEPT&&HDEPT!==ALLD&&HDEPT!==NOD?`← กลับไปรายชื่อแผนก ${HDEPT}`:'← กลับไปรายชื่อ';$('#delEmp').hidden=!!PID;
   $('#eName').value=e.name;$('#eEmp').value=e.employeeId;deptOpts($('#eDept'),e.department,'-- เลือกแผนก --');$('#ePos').value=e.position;
   renderSlipList();renderSlip()}
 function renderSlipList(){
@@ -432,10 +439,10 @@ function renderSigs(){const r=curSlip(),s=r.sig;
     else box=`<div class="sig-box"><span class="wait">รอ${ROLES[i-1].th}ลงนามก่อน</span></div>`;
     return `<div class="sig"><div class="sig-l">${ro.th}<small>${ro.en}</small></div>${box}</div>`}).join('')}
 function touchSlip(){const r=curSlip();if(!r)return;r.updatedAt=Date.now();queueSave();renderSlipList();$('#shareBox').hidden=true}
-function touchEmp(){const e=curEmp();if(!e)return;e.updatedAt=Date.now();queueSave();renderWho();if(PID)$('#pTitle').textContent=`🔒 มุมมองส่วนตัวของ ${e.name||'พนักงาน'}`}
+function touchEmp(){const e=curEmp();if(!e)return;$('#linkBox').hidden=true;e.updatedAt=Date.now();queueSave();renderWho();if(PID)$('#pTitle').textContent=`🔒 มุมมองส่วนตัวของ ${e.name||'พนักงาน'}`}
 
 /* ---------- actions ---------- */
-function addEmployee(){const e={id:uid('emp'),employeeId:'',name:'พนักงานใหม่',department:$('#homeDept').value||'',position:'',updatedAt:Date.now(),requests:[]};
+function addEmployee(){const e={id:uid('emp'),employeeId:'',name:'พนักงานใหม่',department:HDEPT&&HDEPT!==ALLD&&HDEPT!==NOD?HDEPT:'',position:'',updatedAt:Date.now(),requests:[]};
   data.employees.push(e);persistNow();enterEmp(e.id);$('#eName').focus();$('#eName').select()}
 function newSlip(){const e=curEmp();if(!e)return;
   const maxNo=Math.max(data.lastNo,...data.employees.flatMap(x=>x.requests.map(r=>parseInt(r.no,10)||0)));data.lastNo=maxNo+1;
@@ -512,9 +519,7 @@ window.addEventListener('afterprint',()=>{document.body.classList.remove('printi
 
 /* ---------- events ---------- */
 $('#fCyc').addEventListener('change',()=>{if(VIEW==='emp'){const e=curEmp();const f=e?e.requests.filter(r=>slipIn(r,cyc())).sort(byNo)[0]:null;if(!curSlip()||!slipIn(curSlip(),cyc()))SEL_SLIP=f?f.id:null}renderAll()});
-$('#homeDept').addEventListener('change',renderHome);
-$('#homeEmp').addEventListener('change',()=>{$('#homeGo').disabled=!$('#homeEmp').value});
-$('#homeGo').addEventListener('click',()=>{if($('#homeEmp').value)enterEmp($('#homeEmp').value)});
+$('#homeDept').addEventListener('change',ev=>{HDEPT=ev.target.value;renderHome()});
 $('#homeAdd').addEventListener('click',addEmployee);
 const rowOpen=(sel,attr,fn)=>{$(sel).addEventListener('click',ev=>{const tr=ev.target.closest(`tr[${attr}]`);if(tr)fn(tr.getAttribute(attr))});
   $(sel).addEventListener('keydown',ev=>{const tr=ev.target.closest(`tr[${attr}]`);if(tr&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();fn(tr.getAttribute(attr))}})};
@@ -525,7 +530,9 @@ $('#linkBtn').addEventListener('click',()=>{const e=curEmp();if(!e)return;const 
   if(location.protocol==='file:'){$('#linkMsg').textContent='ลิงก์ส่วนตัวใช้ได้เมื่อเปิดระบบจากเว็บเท่านั้น ตอนนี้เปิดจากไฟล์ในเครื่อง';$('#linkTxt').hidden=true;$('#copyBtn').hidden=true;box.hidden=false;return}
   const u=packEmp(e),q=u?'u='+u:new URLSearchParams({emp:e.id,n:e.name,eid:e.employeeId,d:e.department,p:e.position});
   $('#linkMsg').textContent=`ลิงก์ส่วนตัวของ ${e.name||'พนักงาน'}:`;$('#linkTxt').hidden=false;$('#copyBtn').hidden=false;
-  $('#linkTxt').value=`${location.origin}${location.pathname}?${q}`;box.hidden=false;$('#linkTxt').select()});
+  $('#linkTxt').value=`${location.origin}${location.pathname}?${q}`;box.hidden=false;
+  $('#linkMsg').textContent=`ลิงก์ส่วนตัวของ ${e.name||'พนักงาน'} (ส่งทาง LINE หรืออีเมลได้เลย):`;
+  navigator.clipboard.writeText($('#linkTxt').value).then(()=>toast(`คัดลอกลิงก์ของ ${e.name||'พนักงาน'} แล้ว`),()=>{$('#linkTxt').select();toast('กด “คัดลอก” หรือกดค้างที่ช่องลิงก์แล้วเลือกคัดลอก')})});
 $('#copyBtn').addEventListener('click',async()=>{const t=$('#linkTxt');t.select();
   try{await navigator.clipboard.writeText(t.value);toast('คัดลอกลิงก์แล้ว')}catch(e){try{document.execCommand('copy');toast('คัดลอกลิงก์แล้ว')}catch(_){toast('กดค้างที่ช่องลิงก์แล้วเลือกคัดลอก')}}});
 $('#delEmp').addEventListener('click',async()=>{const e=curEmp();if(!e)return;
@@ -553,7 +560,7 @@ $('#shareCopy').addEventListener('click',async()=>{const t=$('#shareTxt');t.sele
 $('#shareNative').addEventListener('click',()=>{const r=curSlip();if(!r||typeof navigator.share!=='function')return;
   navigator.share({title:`ใบขอ OT เลขที่ ${r.no}`,text:$('#shareMsg').textContent,url:$('#shareTxt').value}).catch(()=>{})});
 window.addEventListener('hashchange',()=>{if(/^#s=/.test(location.hash))location.reload()});
-document.querySelectorAll('.refreshBtn').forEach(b=>b.addEventListener('click',()=>{persistNow();try{sessionStorage.setItem('ot_refreshed',JSON.stringify({v:VIEW,e:SEL_EMP,s:SEL_SLIP,c:$('#fCyc').value}))}catch(e){}location.reload()}));
+document.querySelectorAll('.refreshBtn').forEach(b=>b.addEventListener('click',()=>{persistNow();try{sessionStorage.setItem('ot_refreshed',JSON.stringify({v:VIEW,e:SEL_EMP,s:SEL_SLIP,c:$('#fCyc').value,d:HDEPT}))}catch(e){}location.reload()}));
 $('#exportBtn').addEventListener('click',exportFile);
 $('#printBtn').addEventListener('click',()=>{if(VIEW==='emp'&&curSlip())printSlip();else window.print()});
 $('#printSlip').addEventListener('click',printSlip);
@@ -564,6 +571,7 @@ window.addEventListener('beforeunload',()=>{if(saveT)persistNow()});
 $('#fCyc').value=cycFor(today());
 let RST=null;try{const t=sessionStorage.getItem('ot_refreshed');if(t){sessionStorage.removeItem('ot_refreshed');RST=JSON.parse(t);setTimeout(()=>toast('อัปเดตข้อมูลล่าสุดแล้ว'),400)}}catch(e){}
 load();
+if(RST&&!PID&&typeof RST.d==='string')HDEPT=RST.d;
 if(RST&&!PID&&!/^#s=/.test(location.hash)&&RST.v==='emp'&&findEmp(RST.e)){VIEW='emp';SEL_EMP=RST.e;SEL_SLIP=RST.s;if(typeof RST.c==='string')$('#fCyc').value=RST.c}
 if(/^#s=/.test(location.hash)){VIEW='none';renderAll();loadShare().then(ok=>{if(!ok)VIEW=PID?'emp':'home';renderAll();window.scrollTo(0,0)})}
 else renderAll();
