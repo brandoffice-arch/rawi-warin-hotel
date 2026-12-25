@@ -28,6 +28,12 @@ h1,h2,h3,.kn{font-family:'Kanit',sans-serif}
 .masthead{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;border-bottom:3px solid var(--ink);padding-bottom:16px;margin-bottom:18px}
 .masthead h1{margin:0;font-size:clamp(23px,3.2vw,30px);line-height:1.15;font-weight:700;text-wrap:balance}
 .sub{font-size:15px;color:var(--soft);margin-top:6px}.stamp{font-size:13px;color:var(--muted);text-align:right}
+.stamps{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.syncst{font-size:13px;font-weight:600;border-radius:20px;padding:4px 12px;white-space:nowrap}
+.s-ok{background:var(--greenbg);color:var(--green)}.s-busy{background:var(--bluebg);color:var(--blue)}.s-off{background:var(--amberbg);color:var(--amber)}.s-local{background:#EEF2F5;color:var(--soft)}
+.key-card{background:var(--card);border:1px solid var(--gold);border-left:5px solid var(--gold);border-radius:12px;padding:16px 18px;margin-bottom:18px}
+.key-card b{font:600 16px 'Kanit',sans-serif;display:block;margin-bottom:4px}.key-card p{margin:0 0 10px;color:var(--soft);font-size:14px}
+.key-card .hp-row input{flex:1 1 200px;font-size:15px}.key-msg{margin-top:6px;font-size:13.5px;color:var(--red)}
 .share-note{font-size:14px;color:var(--soft);background:#EEF2F5;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:16px;line-height:1.65}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:18px}
 .toolbar label,.hp-row label,.meta-field{font-size:13.5px;color:var(--soft);display:flex;flex-direction:column;gap:4px;font-weight:600}
@@ -140,10 +146,10 @@ fieldset{border:0;padding:0;margin:0}fieldset:disabled .x,fieldset:disabled #add
       <h1>ระบบขอทำงานล่วงเวลา · Accumulated OT</h1>
       <div class="sub">Rawi Warin Resort &amp; Spa · เขียนใบ ลงนาม อนุมัติ และสรุปชั่วโมงสะสมตามรอบตัดวัน 26 – 25</div>
     </div>
-    <div class="stamp" id="lastSaved">ยังไม่มีการบันทึก</div>
+    <div class="stamps"><div class="syncst" id="syncState" hidden></div><div class="stamp" id="lastSaved">ยังไม่มีการบันทึก</div></div>
   </header>
 
-  <div class="share-note">💾 ไฟล์นี้บันทึกข้อมูลไว้ในเบราว์เซอร์เครื่องนี้ — เมื่อกรอก/เซ็นครบแล้ว กด “⬇️ ดาวน์โหลดไฟล์พร้อมข้อมูล” จะได้ไฟล์ .html ที่มีข้อมูลติดไปด้วย ส่งต่อให้หัวหน้าแผนกหรือ HR เปิดแล้วจะเห็นใบที่กรอกไว้ทันทีและเซ็นต่อได้ (ถ้าเครื่องผู้รับมีข้อมูลอยู่แล้ว ระบบจะรวมใบใหม่เข้าไปให้เอง) หรือกด “🖨️ พิมพ์ / บันทึกเป็น PDF” เพื่อเก็บเป็นเอกสารปิดจบ</div>
+  <div class="share-note" id="shareNote">💾 ไฟล์นี้บันทึกข้อมูลไว้ในเบราว์เซอร์เครื่องนี้ — เมื่อกรอก/เซ็นครบแล้ว กด “⬇️ ดาวน์โหลดไฟล์พร้อมข้อมูล” จะได้ไฟล์ .html ที่มีข้อมูลติดไปด้วย ส่งต่อให้หัวหน้าแผนกหรือ HR เปิดแล้วจะเห็นใบที่กรอกไว้ทันทีและเซ็นต่อได้ (ถ้าเครื่องผู้รับมีข้อมูลอยู่แล้ว ระบบจะรวมใบใหม่เข้าไปให้เอง) หรือกด “🖨️ พิมพ์ / บันทึกเป็น PDF” เพื่อเก็บเป็นเอกสารปิดจบ</div>
 
   <div class="toolbar">
     <label>รอบตัดวัน (26 – 25)<input type="month" id="fCyc"></label>
@@ -154,6 +160,12 @@ fieldset{border:0;padding:0;margin:0}fieldset:disabled .x,fieldset:disabled #add
   </div>
 
   <section id="homeView">
+    <div class="key-card" id="keyCard" hidden>
+      <b>🔐 เชื่อมข้อมูลกลาง (สำหรับ HR)</b>
+      <p>ใส่รหัส HR ครั้งเดียวต่อเครื่อง แล้วรายชื่อและใบ OT ทุกแผนกในคอมและมือถือจะตรงกัน</p>
+      <div class="hp-row"><input id="keyIn" type="password" placeholder="รหัส HR" autocomplete="off"><button class="btn btn-primary" id="keyGo" type="button">เชื่อมต่อ</button></div>
+      <div class="key-msg" id="keyMsg"></div>
+    </div>
     <div class="home-picker">
       <div class="hp-title">① เลือกแผนก &nbsp;→&nbsp; ② กดที่ชื่อพนักงาน เพื่อเข้าหน้าของคนนั้น</div>
       <div class="hp-row">
@@ -288,6 +300,8 @@ function unpackEmp(t){
   const [idp,name='',eid='',dp='',pos='']=f;if(!idp)return null;
   const dept=dp.length===1&&dp.charCodeAt(0)<32?(DEPTS[dp.charCodeAt(0)-1]||''):dp;
   return {id:idp[0]==='!'?idp.slice(1):'emp_'+idp,name,employeeId:eid,department:dept,position:pos}}
+const packRef=(empId,slipId)=>{const t=(/^emp_/.test(empId)?empId.slice(4):'!'+empId)+'\x1f'+slipId;return /^[\x20-\x7e\x1f]+$/.test(t)?B64U.e([...t].map(c=>c.charCodeAt(0))):null};
+let SREF=null;try{const v=params.get('s');if(v){const t=String.fromCharCode(...B64U.d(v)),[a,b]=t.split('\x1f');if(a&&b)SREF={emp:a[0]==='!'?a.slice(1):'emp_'+a,slip:b}}}catch(e){}
 let PINFO=null;try{if(params.get('u'))PINFO=unpackEmp(params.get('u'))}catch(e){}
 if(!PINFO&&params.get('emp'))PINFO={id:params.get('emp'),name:params.get('n')||'',employeeId:params.get('eid')||'',department:params.get('d')||'',position:params.get('p')||''};
 const PID=PINFO?PINFO.id:null;
@@ -307,6 +321,15 @@ async function unpack(code){let raw=ub64(code.slice(1));
   return JSON.parse(new TextDecoder().decode(raw))}
 
 function emptyData(){return{employees:[],lastNo:0,book:'A 001',savedAt:0}}
+const unsOf=u=>{const o={};if(u&&typeof u==='object')['employee','head','hr','gm'].forEach(k=>{if(+u[k]>0)o[k]=+u[k]});return o};
+/* รวมใบ OT สองฉบับ: เนื้อหาใช้ฉบับที่แก้ล่าสุด ลายเซ็นแต่ละช่องดูเวลาเซ็น/ยกเลิกล่าสุด (เหมือนฝั่ง Google Sheet) */
+function mergeReq(a,b){if(!a)return b;if(!b)return a;
+  const base=JSON.parse(JSON.stringify((+b.updatedAt||0)>(+a.updatedAt||0)?b:a));base.sig=base.sig||{};base.uns=base.uns||{};
+  ['employee','head','hr','gm'].forEach(k=>{const sa=a.sig&&a.sig[k],sb=b.sig&&b.sig[k],u=Math.max(+(a.uns&&a.uns[k])||0,+(b.uns&&b.uns[k])||0);
+    let s=null;[sa,sb].forEach(v=>{if(v&&(!s||(+v.at||0)>(+s.at||0)))s=v});
+    const keep=s&&(!u||(+s.at||0)>u);base.sig[k]=keep?JSON.parse(JSON.stringify(s)):null;if(u)base.uns[k]=u;else delete base.uns[k];
+    if(k==='employee')base.snap=keep?((s===sa?a.snap:b.snap)||base.snap||null):null});
+  base.updatedAt=Math.max(+a.updatedAt||0,+b.updatedAt||0);return base}
 function norm(d){
   const o=emptyData();if(!d||typeof d!=='object')return o;
   o.lastNo=+d.lastNo||0;o.book=typeof d.book==='string'?d.book:'A 001';o.savedAt=+d.savedAt||0;
@@ -314,15 +337,15 @@ function norm(d){
   o.employees=(Array.isArray(d.employees)?d.employees:[]).filter(e=>e&&e.id).map(e=>({id:String(e.id),employeeId:String(e.employeeId||''),name:String(e.name||''),department:String(e.department||''),position:String(e.position||''),updatedAt:+e.updatedAt||0,
     requests:(Array.isArray(e.requests)?e.requests:[]).filter(r=>r&&r.id).map(r=>({id:String(r.id),no:String(r.no||''),book:String(r.book||''),reqDate:String(r.reqDate||''),
       rows:(Array.isArray(r.rows)?r.rows:[]).map(x=>({date:String(x.date||''),from:String(x.from||''),to:String(x.to||'')})),reason:String(r.reason||''),
-      sig:{employee:sg(r.sig&&r.sig.employee),head:sg(r.sig&&r.sig.head),hr:sg(r.sig&&r.sig.hr),gm:sg(r.sig&&r.sig.gm)},snap:r.snap&&typeof r.snap==='object'?r.snap:null,createdAt:+r.createdAt||0,updatedAt:+r.updatedAt||0}))}));
+      sig:{employee:sg(r.sig&&r.sig.employee),head:sg(r.sig&&r.sig.head),hr:sg(r.sig&&r.sig.hr),gm:sg(r.sig&&r.sig.gm)},uns:unsOf(r.uns),snap:r.snap&&typeof r.snap==='object'?r.snap:null,createdAt:+r.createdAt||0,updatedAt:+r.updatedAt||0}))}));
   return o}
 function merge(a,b){let n=0;
   b.employees.forEach(be=>{const ae=a.employees.find(e=>e.id===be.id);
     if(!ae){a.employees.push(be);n+=Math.max(1,be.requests.length);return}
     if(be.updatedAt>ae.updatedAt){['employeeId','name','department','position','updatedAt'].forEach(k=>ae[k]=be[k]);n++}
-    be.requests.forEach(br=>{const i=ae.requests.findIndex(r=>r.id===br.id);if(i<0){ae.requests.push(br);n++}else if(br.updatedAt>ae.requests[i].updatedAt){ae.requests[i]=br;n++}})});
+    be.requests.forEach(br=>{const i=ae.requests.findIndex(r=>r.id===br.id);if(i<0){ae.requests.push(br);n++}else{const m=mergeReq(ae.requests[i],br);if(JSON.stringify(m)!==JSON.stringify(ae.requests[i])){ae.requests[i]=m;n++}}})});
   a.lastNo=Math.max(a.lastNo,b.lastNo);return n}
-function persistNow(){clearTimeout(saveT);saveT=null;data.savedAt=Date.now();
+function persistNow(noSync){clearTimeout(saveT);saveT=null;data.savedAt=Date.now();if(!noSync)scheduleSync();
   try{localStorage.setItem(KEY,JSON.stringify(data));$('#lastSaved').textContent='บันทึกล่าสุด '+new Date().toLocaleString('th-TH')}
   catch(e){$('#lastSaved').textContent='บันทึกในเครื่องไม่ได้ — กด “ดาวน์โหลดไฟล์พร้อมข้อมูล” เพื่อเก็บงานไว้'}}
 function queueSave(){clearTimeout(saveT);saveT=setTimeout(persistNow,300)}
@@ -354,7 +377,7 @@ async function loadShare(){
     if(!ex)data.employees.push(ne);
     else{const i=ex.requests.findIndex(x=>x.id===nr.id),old=ex.requests[i];
       if(i<0)ex.requests.push(nr);
-      else if(sigCount(nr)>sigCount(old)||(sigCount(nr)===sigCount(old)&&nr.updatedAt>old.updatedAt))ex.requests[i]=nr}
+      else ex.requests[i]=mergeReq(old,nr)}
     persistNow();SHARE=true;VIEW='emp';SEL_EMP=ne.id;SEL_SLIP=nr.id;
     $('#fCyc').value=cycFor((nr.rows[0]&&nr.rows[0].date)||nr.reqDate);return true}
   catch(e){toast('ลิงก์ใบ OT ไม่สมบูรณ์ ขอลิงก์ใหม่จากผู้ส่ง');return false}}
@@ -363,9 +386,13 @@ async function shareLink(){const e=curEmp(),r=curSlip(),w=r.snap||e;
 async function showShare(){const r=curSlip();if(!r)return;const st=stOf(r),box=$('#shareBox');
   if(location.protocol==='file:'){$('#shareMsg').textContent='การส่งลิงก์ให้เซ็นต่อใช้ได้เมื่อเปิดระบบจากลิงก์ออนไลน์เท่านั้น ตอนนี้เปิดจากไฟล์ในเครื่อง ให้ใช้ปุ่มดาวน์โหลดไฟล์พร้อมข้อมูลแทน';$('#shareRow').hidden=true;box.hidden=false;return}
   if(st==='draft'){box.hidden=true;toast('ให้พนักงานลงนามก่อน จึงส่งลิงก์ต่อได้');return}
-  const url=await shareLink(),nx={head:'หัวหน้าแผนก',hr:'ฝ่ายบุคคล',gm:'ผู้จัดการทั่วไป'}[st];
+  const e=curEmp();let url=null,short=false;
+  if(SYNC_URL&&syncScope()){$('#shareMsg').textContent='กำลังบันทึกขึ้นฐานข้อมูลกลางและเตรียมลิงก์…';$('#shareRow').hidden=true;box.hidden=false;
+    for(let i=0;i<3&&!(SYNC.done[r.id]>=r.updatedAt);i++){await doSync();if(syncSt==='off')break}
+    const ref=SYNC.done[r.id]>=r.updatedAt&&packRef(e.id,r.id);if(ref){url=`${location.origin}${location.pathname}?s=${ref}`;short=true}}
+  if(!url)url=await shareLink();const nx={head:'หัวหน้าแผนก',hr:'ฝ่ายบุคคล',gm:'ผู้จัดการทั่วไป'}[st];
   $('#shareTxt').value=url;$('#shareRow').hidden=false;$('#shareNative').hidden=typeof navigator.share!=='function';
-  $('#shareMsg').textContent=nx?`ส่งลิงก์นี้ให้${nx}เปิดเพื่อลงนามต่อ ข้อมูลและลายเซ็นทั้งหมดอยู่ในลิงก์แล้ว`:'ใบนี้อนุมัติครบแล้ว ส่งลิงก์นี้กลับให้พนักงาน หรือเก็บไว้เป็นหลักฐาน';
+  $('#shareMsg').textContent=nx?`ส่งลิงก์นี้ให้${nx}เปิดเพื่อลงนามต่อ ${short?'(ลิงก์สั้น ดึงข้อมูลล่าสุดจากฐานข้อมูลกลาง)':'ข้อมูลและลายเซ็นทั้งหมดอยู่ในลิงก์แล้ว'}`:'ใบนี้อนุมัติครบแล้ว ส่งลิงก์นี้กลับให้พนักงาน หรือเก็บไว้เป็นหลักฐาน';
   box.hidden=false;if(SHARE)history.replaceState(null,'',url)}
 
 /* ---------- views ---------- */
@@ -517,7 +544,73 @@ function printSlip(){const e=curEmp(),r=curSlip();if(!r)return;
   setTimeout(()=>window.print(),60)}
 window.addEventListener('afterprint',()=>{document.body.classList.remove('printing-slip');$('#pageStyle').textContent='';$('#printArea').innerHTML=''});
 
+/* ---------- shared database (Google Sheet) ---------- */
+const SYNC_URL='https://script.google.com/macros/s/AKfycbxhsd58NsURZU8vwqYPEyjx9BDYmWracSCJkjdOf_f4AzmwkRVUhP3MzQ9mw9LJTc0A/exec';
+const SKEY='ot_sync_v1',HKEY='ot_hr_key';
+let SYNC={url:SYNC_URL,scope:'',since:0,done:{},dels:[],tombs:{}},hrKey='',syncT=null,syncBusy=false,syncAgain=false,pendRender=false,syncAt=0,syncSt='';
+try{const t=JSON.parse(localStorage.getItem(SKEY)||'null');if(t&&t.url===SYNC_URL)SYNC={...SYNC,...t}}catch(e){}
+try{hrKey=localStorage.getItem(HKEY)||''}catch(e){}
+const saveSync=()=>{try{localStorage.setItem(SKEY,JSON.stringify(SYNC))}catch(e){}};
+function syncScope(){if(!SYNC_URL||location.protocol==='file:')return null;if(hrKey)return{key:hrKey};if(PID)return{emp:PID};if(SHARE&&SEL_EMP)return{emp:SEL_EMP};return null}
+function queueDel(kind,id,empId){if(!SYNC_URL)return;const at=Date.now();SYNC.tombs[id]=at;SYNC.dels.push({id,kind,empId,at});delete SYNC.done[id];saveSync()}
+function scheduleSync(ms){if(!SYNC_URL)return;clearTimeout(syncT);syncT=setTimeout(doSync,ms==null?1200:ms)}
+function syncUI(st){const el=$('#syncState');if(st)syncSt=st;
+  $('#keyCard').hidden=!(SYNC_URL&&!hrKey&&!PID&&!SHARE&&location.protocol!=='file:');
+  if(!SYNC_URL||location.protocol==='file:'){el.hidden=true;return}
+  const s=syncScope()?(syncSt||'busy'):'local';el.hidden=false;el.className='syncst s-'+s;
+  el.textContent=s==='local'?'💻 ข้อมูลเฉพาะเครื่องนี้':s==='busy'?'☁️ กำลังซิงก์ข้อมูล…':s==='ok'?`☁️ ข้อมูลตรงกันทุกเครื่อง · ${new Date(syncAt).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})} น.`:'⚠️ ออฟไลน์ · บันทึกในเครื่องไว้ก่อน'}
+async function postSync(body){const r=await fetch(SYNC_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),redirect:'follow',cache:'no-store'});return r.json()}
+function dirtyOf(sc){const emps=[],reqs=[];
+  data.employees.forEach(e=>{if(sc.emp&&e.id!==sc.emp)return;
+    if(!(SYNC.done[e.id]>=e.updatedAt))emps.push({id:e.id,employeeId:e.employeeId,name:e.name,department:e.department,position:e.position,updatedAt:e.updatedAt});
+    e.requests.forEach(r=>{if(!(SYNC.done[r.id]>=r.updatedAt))reqs.push({...r,empId:e.id})})});
+  return{emps,reqs,dels:SYNC.dels.filter(d=>!sc.emp||d.empId===sc.emp)}}
+let syncP=null;
+function doSync(){if(syncBusy){syncAgain=true;return syncP}return syncP=runSync()}
+async function runSync(){const sc=syncScope();syncUI();if(!sc)return;
+  syncBusy=true;if(!syncAt)syncUI('busy');
+  try{const scope=sc.key?'hr':'emp:'+sc.emp;if(SYNC.scope!==scope){SYNC.scope=scope;SYNC.since=0}
+    const d=dirtyOf(sc),res=await postSync({a:'sync',...sc,since:SYNC.since,...d});
+    if(!res||!res.ok){if(res&&res.err==='key'){hrKey='';try{localStorage.removeItem(HKEY)}catch(e){}SYNC.scope='';toast('รหัส HR ไม่ถูกต้องหรือถูกเปลี่ยน กรุณาใส่รหัสใหม่');syncUI()}throw new Error(res&&res.err||'sync')}
+    d.emps.forEach(x=>SYNC.done[x.id]=x.updatedAt);d.reqs.forEach(x=>SYNC.done[x.id]=x.updatedAt);SYNC.dels=SYNC.dels.filter(x=>!d.dels.includes(x));
+    const n=applyRemote(res);SYNC.since=res.now;saveSync();syncAt=Date.now();syncUI('ok');
+    if(n){persistNow(true);renderSoon()}else if(pendRender)renderSoon()}
+  catch(e){syncUI('off')}
+  finally{syncBusy=false;if(syncAgain){syncAgain=false;scheduleSync(300)}}}
+function applyRemote(res){let n=0;
+  (res.dels||[]).forEach(d=>{const at=+d.at||0;SYNC.tombs[d.id]=Math.max(SYNC.tombs[d.id]||0,at);SYNC.done[d.id]=at;
+    if(d.kind==='emp'){const e=findEmp(d.id);if(e&&e.updatedAt<=at){data.employees=data.employees.filter(x=>x!==e);n++}}
+    else data.employees.forEach(e=>{const i=e.requests.findIndex(r=>r.id===d.id);if(i>=0&&e.requests[i].updatedAt<=at){e.requests.splice(i,1);n++}})});
+  (res.emps||[]).forEach(x=>{const ne=norm({employees:[{...x,requests:[]}]}).employees[0];if(!ne)return;
+    if(SYNC.tombs[ne.id]!=null&&SYNC.tombs[ne.id]>=ne.updatedAt)return;const e=findEmp(ne.id);
+    if(!e){data.employees.push(ne);n++;SYNC.done[ne.id]=ne.updatedAt;return}
+    if(ne.updatedAt>e.updatedAt){['employeeId','name','department','position','updatedAt'].forEach(k=>e[k]=ne[k]);n++;SYNC.done[e.id]=ne.updatedAt}
+    else SYNC.done[e.id]=ne.updatedAt===e.updatedAt?ne.updatedAt:-1});
+  (res.reqs||[]).forEach(x=>{const ne=norm({employees:[{id:x.empId,requests:[x]}]}).employees[0],nr=ne&&ne.requests[0];if(!nr)return;
+    if(SYNC.tombs[nr.id]!=null&&SYNC.tombs[nr.id]>=nr.updatedAt)return;
+    let e=findEmp(ne.id);if(!e){e=ne;e.requests=[];data.employees.push(e)}
+    const i=e.requests.findIndex(r=>r.id===nr.id);if(i<0){e.requests.push(nr);n++;SYNC.done[nr.id]=nr.updatedAt;return}
+    const m=mergeReq(e.requests[i],nr),ms=JSON.stringify(m);if(ms!==JSON.stringify(e.requests[i])){e.requests[i]=m;n++}
+    SYNC.done[nr.id]=ms===JSON.stringify(nr)?nr.updatedAt:-1});
+  return n}
+const typing=()=>{const a=document.activeElement;return !$('#padOv').hidden||!!(a&&a.matches&&a.matches('input,textarea,select')&&a.closest('#empView,#homeView'))};
+function renderSoon(){if(typing()){pendRender=true;return}pendRender=false;renderAll()}
+document.addEventListener('focusout',()=>{if(pendRender)setTimeout(()=>{if(pendRender&&!typing())renderSoon()},60)});
+async function connectKey(){const k=$('#keyIn').value.trim();if(!k){$('#keyMsg').textContent='พิมพ์รหัส HR ก่อน';return}
+  $('#keyMsg').textContent='กำลังตรวจรหัส…';$('#keyGo').disabled=true;
+  try{const r=await postSync({a:'ping',key:k});
+    if(r&&r.ok&&r.hr){hrKey=k;try{localStorage.setItem(HKEY,k)}catch(e){}$('#keyIn').value='';$('#keyMsg').textContent='';syncUI();toast('เชื่อมข้อมูลกลางแล้ว กำลังดึงข้อมูลทุกแผนก');doSync()}
+    else $('#keyMsg').textContent='รหัส HR ไม่ถูกต้อง'}
+  catch(e){$('#keyMsg').textContent='เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่'}
+  finally{$('#keyGo').disabled=false}}
+function startSync(){if(!SYNC_URL||location.protocol==='file:'){syncUI();return}
+  $('#shareNote').textContent='☁️ ข้อมูลเก็บไว้ที่ฐานข้อมูลกลาง (Google Sheet ของโรงแรม) — คอมและมือถือที่เชื่อมแล้วเห็นข้อมูลชุดเดียวกัน อัปเดตให้เองทุก 30 วินาที หรือกด “↻ อัปเดต / รีเฟรช” · ถ้าเน็ตหลุด ระบบจะบันทึกในเครื่องไว้ก่อนแล้วส่งขึ้นให้เองเมื่อเชื่อมต่อได้';
+  syncUI();doSync();setInterval(()=>{if(!document.hidden)doSync()},30000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)doSync()});window.addEventListener('online',()=>doSync())}
+
 /* ---------- events ---------- */
+$('#keyGo').addEventListener('click',connectKey);
+$('#keyIn').addEventListener('keydown',ev=>{if(ev.key==='Enter')connectKey()});
 $('#fCyc').addEventListener('change',()=>{if(VIEW==='emp'){const e=curEmp();const f=e?e.requests.filter(r=>slipIn(r,cyc())).sort(byNo)[0]:null;if(!curSlip()||!slipIn(curSlip(),cyc()))SEL_SLIP=f?f.id:null}renderAll()});
 $('#homeDept').addEventListener('change',ev=>{HDEPT=ev.target.value;renderHome()});
 $('#homeAdd').addEventListener('click',addEmployee);
@@ -537,11 +630,11 @@ $('#copyBtn').addEventListener('click',async()=>{const t=$('#linkTxt');t.select(
   try{await navigator.clipboard.writeText(t.value);toast('คัดลอกลิงก์แล้ว')}catch(e){try{document.execCommand('copy');toast('คัดลอกลิงก์แล้ว')}catch(_){toast('กดค้างที่ช่องลิงก์แล้วเลือกคัดลอก')}}});
 $('#delEmp').addEventListener('click',async()=>{const e=curEmp();if(!e)return;
   if(!await ask(`ลบพนักงาน “${e.name||'(ยังไม่ระบุชื่อ)'}” และใบขอ OT ทั้งหมด ${e.requests.length} ใบ? ลบแล้วกู้คืนไม่ได้`,'ลบพนักงาน'))return;
-  data.employees=data.employees.filter(x=>x.id!==e.id);persistNow();goHome();toast('ลบพนักงานแล้ว')});
+  queueDel('emp',e.id,e.id);e.requests.forEach(r=>queueDel('req',r.id,e.id));data.employees=data.employees.filter(x=>x.id!==e.id);persistNow();goHome();toast('ลบพนักงานแล้ว')});
 $('#newSlip').addEventListener('click',newSlip);
 $('#delSlip').addEventListener('click',async()=>{const e=curEmp(),r=curSlip();if(!r)return;
   if(!await ask(`ลบใบขอ OT เลขที่ ${r.no}? ลบแล้วกู้คืนไม่ได้`,'ลบใบนี้'))return;
-  e.requests=e.requests.filter(x=>x.id!==r.id);SEL_SLIP=null;persistNow();renderEmp();toast('ลบใบขอ OT แล้ว')});
+  queueDel('req',r.id,e.id);e.requests=e.requests.filter(x=>x.id!==r.id);SEL_SLIP=null;persistNow();renderEmp();toast('ลบใบขอ OT แล้ว')});
 [['#iBook','book'],['#iNo','no'],['#iDate','reqDate'],['#iReason','reason']].forEach(([s,k])=>$(s).addEventListener('input',ev=>{const r=curSlip();if(!r)return;r[k]=ev.target.value;if(k==='book')data.book=ev.target.value;touchSlip()}));
 $('#rowsBody').addEventListener('input',ev=>{const r=curSlip(),tr=ev.target.closest('tr[data-i]'),k=ev.target.dataset.k;if(!r||!tr||!k)return;r.rows[+tr.dataset.i][k]=ev.target.value;renderTotal();touchSlip()});
 $('#rowsBody').addEventListener('click',ev=>{const b=ev.target.closest('[data-del]'),r=curSlip();if(!b||!r)return;r.rows.splice(+b.dataset.del,1);renderRows();touchSlip()});
@@ -552,7 +645,7 @@ $('#sigs').addEventListener('click',async ev=>{const r=curSlip();if(!r)return;
   const sb=ev.target.closest('[data-sign]'),ub=ev.target.closest('[data-unsign]');
   if(sb)openPad(sb.dataset.sign);
   if(ub){const ro=ROLES.find(x=>x.k===ub.dataset.unsign);if(!await ask(`ยกเลิกลายเซ็นของ${ro.th}ในใบเลขที่ ${r.no}?`,'ยกเลิกลายเซ็น'))return;
-    r.sig[ro.k]=null;signedHere.delete(ro.k);if(ro.k==='employee')r.snap=null;r.updatedAt=Date.now();persistNow();renderSlipList();renderSlip();
+    r.sig[ro.k]=null;r.uns=r.uns||{};r.uns[ro.k]=Date.now();signedHere.delete(ro.k);if(ro.k==='employee')r.snap=null;r.updatedAt=Date.now();persistNow();renderSlipList();renderSlip();
     if(SHARE)showShare();else $('#shareBox').hidden=true}});
 $('#shareBtn').addEventListener('click',()=>showShare().then(()=>{if(!$('#shareBox').hidden)$('#shareTxt').select()}));
 $('#shareCopy').addEventListener('click',async()=>{const t=$('#shareTxt');t.select();
@@ -573,8 +666,12 @@ let RST=null;try{const t=sessionStorage.getItem('ot_refreshed');if(t){sessionSto
 load();
 if(RST&&!PID&&typeof RST.d==='string')HDEPT=RST.d;
 if(RST&&!PID&&!/^#s=/.test(location.hash)&&RST.v==='emp'&&findEmp(RST.e)){VIEW='emp';SEL_EMP=RST.e;SEL_SLIP=RST.s;if(typeof RST.c==='string')$('#fCyc').value=RST.c}
-if(/^#s=/.test(location.hash)){VIEW='none';renderAll();loadShare().then(ok=>{if(!ok)VIEW=PID?'emp':'home';renderAll();window.scrollTo(0,0)})}
-else renderAll();
+if(SREF&&!/^#s=/.test(location.hash)){SHARE=true;VIEW='none';SEL_EMP=SREF.emp;renderAll();toast('กำลังเปิดใบ OT…');
+  (async()=>{if(SYNC_URL&&location.protocol!=='file:')await doSync();const e=findEmp(SREF.emp),r=e&&e.requests.find(x=>x.id===SREF.slip);
+    VIEW='emp';if(r){SEL_SLIP=r.id;$('#fCyc').value=cycFor((r.rows[0]&&r.rows[0].date)||r.reqDate)}else toast(syncSt==='off'?'เชื่อมต่อฐานข้อมูลกลางไม่ได้ ตรวจอินเทอร์เน็ตแล้วกด ↻':'ไม่พบใบ OT นี้ อาจถูกลบไปแล้ว');
+    renderAll();window.scrollTo(0,0);startSync()})()}
+else if(/^#s=/.test(location.hash)){VIEW='none';renderAll();loadShare().then(ok=>{if(!ok)VIEW=PID?'emp':'home';renderAll();window.scrollTo(0,0);startSync()})}
+else{renderAll();startSync()}
 }
 </script>
 </body>
