@@ -587,8 +587,8 @@ const typing=()=>{const a=document.activeElement;return !$('#padOv').hidden||!!(
 function renderSoon(){if(typing()){pendRender=true;return}pendRender=false;renderAll()}
 document.addEventListener('focusout',()=>{if(pendRender)setTimeout(()=>{if(pendRender&&!typing())renderSoon()},60)});
 function startSync(){if(!SYNC_URL||location.protocol==='file:'){syncUI();return}
-  $('#shareNote').textContent='☁️ ข้อมูลเก็บไว้ที่ฐานข้อมูลกลาง (Google Sheet ของโรงแรม) — คอมและมือถือทุกเครื่องเห็นข้อมูลชุดเดียวกัน อัปเดตให้เองทุก 30 วินาที หรือกด “↻ อัปเดต / รีเฟรช” · ถ้าเน็ตหลุด ระบบจะบันทึกในเครื่องไว้ก่อนแล้วส่งขึ้นให้เองเมื่อเชื่อมต่อได้';
-  syncUI();doSync();setInterval(()=>{if(!document.hidden)doSync()},30000);
+  $('#shareNote').textContent='☁️ ข้อมูลเก็บไว้ที่ฐานข้อมูลกลาง (Google Sheet ของโรงแรม) — คอมและมือถือทุกเครื่องเห็นข้อมูลชุดเดียวกัน อัปเดตให้เองทุก 10 วินาที หรือกด “↻ อัปเดต / รีเฟรช” · ถ้าเน็ตหลุด ระบบจะบันทึกในเครื่องไว้ก่อนแล้วส่งขึ้นให้เองเมื่อเชื่อมต่อได้';
+  syncUI();doSync();setInterval(()=>{if(!document.hidden)doSync()},10000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)doSync()});window.addEventListener('online',()=>doSync())}
 
 /* ---------- events ---------- */
