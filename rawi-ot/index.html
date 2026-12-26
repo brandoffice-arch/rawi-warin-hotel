@@ -136,7 +136,7 @@ fieldset{border:0;padding:0;margin:0}fieldset:disabled .x,fieldset:disabled #add
 <body>
 <script type="application/json" id="embeddedData"></script>
 <div class="pbanner sbanner" id="sBanner" hidden><b id="sTitle"></b><span>ข้อมูลในใบถูกล็อกไว้ ลงนามได้เฉพาะช่องที่ถึงคิว แล้วส่งลิงก์ใหม่ต่อให้คนถัดไป</span><a href="./">ไปหน้าระบบ</a></div>
-<div class="pbanner" id="pBanner" hidden><b id="pTitle"></b><span>ลิงก์นี้เป็นของคุณคนเดียว อย่าส่งต่อให้ผู้อื่น</span></div>
+<div class="pbanner" id="pBanner" hidden><b id="pTitle"></b><span>หน้านี้แสดงเฉพาะข้อมูลของคุณ · กด “📋 คัดลอกลิงก์ส่วนตัว” เพื่อส่งต่อได้</span></div>
 <div class="wrap">
   <header class="masthead">
     <div>
@@ -421,7 +421,7 @@ function goHome(){VIEW='home';SEL_EMP=null;SEL_SLIP=null;renderAll();window.scro
 function renderEmp(){
   const e=curEmp();
   $('#empMissing').hidden=!!e;$('#empBody').hidden=!e;if(!e)return;
-  $('#backBtn').hidden=!!PID;$('#linkBtn').hidden=!!PID||SHARE;$('#backBtn').textContent=HDEPT&&HDEPT!==ALLD&&HDEPT!==NOD?`← กลับไปรายชื่อแผนก ${HDEPT}`:'← กลับไปรายชื่อ';$('#delEmp').hidden=!!PID;
+  $('#backBtn').hidden=!!PID;$('#linkBtn').hidden=SHARE;$('#backBtn').textContent=HDEPT&&HDEPT!==ALLD&&HDEPT!==NOD?`← กลับไปรายชื่อแผนก ${HDEPT}`:'← กลับไปรายชื่อ';$('#delEmp').hidden=!!PID;
   $('#eName').value=e.name;$('#eEmp').value=e.employeeId;deptOpts($('#eDept'),e.department,'-- เลือกแผนก --');$('#ePos').value=e.position;
   renderSlipList();renderSlip()}
 function renderSlipList(){
