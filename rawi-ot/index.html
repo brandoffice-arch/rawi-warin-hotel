@@ -31,9 +31,6 @@ h1,h2,h3,.kn{font-family:'Kanit',sans-serif}
 .stamps{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .syncst{font-size:13px;font-weight:600;border-radius:20px;padding:4px 12px;white-space:nowrap}
 .s-ok{background:var(--greenbg);color:var(--green)}.s-busy{background:var(--bluebg);color:var(--blue)}.s-off{background:var(--amberbg);color:var(--amber)}.s-local{background:#EEF2F5;color:var(--soft)}
-.key-card{background:var(--card);border:1px solid var(--gold);border-left:5px solid var(--gold);border-radius:12px;padding:16px 18px;margin-bottom:18px}
-.key-card b{font:600 16px 'Kanit',sans-serif;display:block;margin-bottom:4px}.key-card p{margin:0 0 10px;color:var(--soft);font-size:14px}
-.key-card .hp-row input{flex:1 1 200px;font-size:15px}.key-msg{margin-top:6px;font-size:13.5px;color:var(--red)}
 .share-note{font-size:14px;color:var(--soft);background:#EEF2F5;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:16px;line-height:1.65}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:18px}
 .toolbar label,.hp-row label,.meta-field{font-size:13.5px;color:var(--soft);display:flex;flex-direction:column;gap:4px;font-weight:600}
@@ -160,12 +157,6 @@ fieldset{border:0;padding:0;margin:0}fieldset:disabled .x,fieldset:disabled #add
   </div>
 
   <section id="homeView">
-    <div class="key-card" id="keyCard" hidden>
-      <b>🔐 เชื่อมข้อมูลกลาง (สำหรับ HR)</b>
-      <p>ใส่รหัส HR ครั้งเดียวต่อเครื่อง แล้วรายชื่อและใบ OT ทุกแผนกในคอมและมือถือจะตรงกัน</p>
-      <div class="hp-row"><input id="keyIn" type="password" placeholder="รหัส HR" autocomplete="off"><button class="btn btn-primary" id="keyGo" type="button">เชื่อมต่อ</button></div>
-      <div class="key-msg" id="keyMsg"></div>
-    </div>
     <div class="home-picker">
       <div class="hp-title">① เลือกแผนก &nbsp;→&nbsp; ② กดที่ชื่อพนักงาน เพื่อเข้าหน้าของคนนั้น</div>
       <div class="hp-row">
@@ -546,16 +537,15 @@ window.addEventListener('afterprint',()=>{document.body.classList.remove('printi
 
 /* ---------- shared database (Google Sheet) ---------- */
 const SYNC_URL='https://script.google.com/macros/s/AKfycbxhsd58NsURZU8vwqYPEyjx9BDYmWracSCJkjdOf_f4AzmwkRVUhP3MzQ9mw9LJTc0A/exec';
-const SKEY='ot_sync_v1',HKEY='ot_hr_key';
-let SYNC={url:SYNC_URL,scope:'',since:0,done:{},dels:[],tombs:{}},hrKey='',syncT=null,syncBusy=false,syncAgain=false,pendRender=false,syncAt=0,syncSt='';
+const SKEY='ot_sync_v1',HUB_KEY='RW769998';
+let SYNC={url:SYNC_URL,scope:'',since:0,done:{},dels:[],tombs:{}},syncT=null,syncBusy=false,syncAgain=false,pendRender=false,syncAt=0,syncSt='';
 try{const t=JSON.parse(localStorage.getItem(SKEY)||'null');if(t&&t.url===SYNC_URL)SYNC={...SYNC,...t}}catch(e){}
-try{hrKey=localStorage.getItem(HKEY)||''}catch(e){}
+try{localStorage.removeItem('ot_hr_key')}catch(e){}
 const saveSync=()=>{try{localStorage.setItem(SKEY,JSON.stringify(SYNC))}catch(e){}};
-function syncScope(){if(!SYNC_URL||location.protocol==='file:')return null;if(hrKey)return{key:hrKey};if(PID)return{emp:PID};if(SHARE&&SEL_EMP)return{emp:SEL_EMP};return null}
+function syncScope(){if(!SYNC_URL||location.protocol==='file:')return null;if(PID)return{emp:PID};if(SHARE)return SEL_EMP?{emp:SEL_EMP}:null;return{key:HUB_KEY}}
 function queueDel(kind,id,empId){if(!SYNC_URL)return;const at=Date.now();SYNC.tombs[id]=at;SYNC.dels.push({id,kind,empId,at});delete SYNC.done[id];saveSync()}
 function scheduleSync(ms){if(!SYNC_URL)return;clearTimeout(syncT);syncT=setTimeout(doSync,ms==null?1200:ms)}
 function syncUI(st){const el=$('#syncState');if(st)syncSt=st;
-  $('#keyCard').hidden=!(SYNC_URL&&!hrKey&&!PID&&!SHARE&&location.protocol!=='file:');
   if(!SYNC_URL||location.protocol==='file:'){el.hidden=true;return}
   const s=syncScope()?(syncSt||'busy'):'local';el.hidden=false;el.className='syncst s-'+s;
   el.textContent=s==='local'?'💻 ข้อมูลเฉพาะเครื่องนี้':s==='busy'?'☁️ กำลังซิงก์ข้อมูล…':s==='ok'?`☁️ ข้อมูลตรงกันทุกเครื่อง · ${new Date(syncAt).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})} น.`:'⚠️ ออฟไลน์ · บันทึกในเครื่องไว้ก่อน'}
@@ -571,7 +561,7 @@ async function runSync(){const sc=syncScope();syncUI();if(!sc)return;
   syncBusy=true;if(!syncAt)syncUI('busy');
   try{const scope=sc.key?'hr':'emp:'+sc.emp;if(SYNC.scope!==scope){SYNC.scope=scope;SYNC.since=0}
     const d=dirtyOf(sc),res=await postSync({a:'sync',...sc,since:SYNC.since,...d});
-    if(!res||!res.ok){if(res&&res.err==='key'){hrKey='';try{localStorage.removeItem(HKEY)}catch(e){}SYNC.scope='';toast('รหัส HR ไม่ถูกต้องหรือถูกเปลี่ยน กรุณาใส่รหัสใหม่');syncUI()}throw new Error(res&&res.err||'sync')}
+    if(!res||!res.ok){throw new Error(res&&res.err||'sync')}
     d.emps.forEach(x=>SYNC.done[x.id]=x.updatedAt);d.reqs.forEach(x=>SYNC.done[x.id]=x.updatedAt);SYNC.dels=SYNC.dels.filter(x=>!d.dels.includes(x));
     const n=applyRemote(res);SYNC.since=res.now;saveSync();syncAt=Date.now();syncUI('ok');
     if(n){persistNow(true);renderSoon()}else if(pendRender)renderSoon()}
@@ -596,21 +586,12 @@ function applyRemote(res){let n=0;
 const typing=()=>{const a=document.activeElement;return !$('#padOv').hidden||!!(a&&a.matches&&a.matches('input,textarea,select')&&a.closest('#empView,#homeView'))};
 function renderSoon(){if(typing()){pendRender=true;return}pendRender=false;renderAll()}
 document.addEventListener('focusout',()=>{if(pendRender)setTimeout(()=>{if(pendRender&&!typing())renderSoon()},60)});
-async function connectKey(){const k=$('#keyIn').value.trim();if(!k){$('#keyMsg').textContent='พิมพ์รหัส HR ก่อน';return}
-  $('#keyMsg').textContent='กำลังตรวจรหัส…';$('#keyGo').disabled=true;
-  try{const r=await postSync({a:'ping',key:k});
-    if(r&&r.ok&&r.hr){hrKey=k;try{localStorage.setItem(HKEY,k)}catch(e){}$('#keyIn').value='';$('#keyMsg').textContent='';syncUI();toast('เชื่อมข้อมูลกลางแล้ว กำลังดึงข้อมูลทุกแผนก');doSync()}
-    else $('#keyMsg').textContent='รหัส HR ไม่ถูกต้อง'}
-  catch(e){$('#keyMsg').textContent='เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่'}
-  finally{$('#keyGo').disabled=false}}
 function startSync(){if(!SYNC_URL||location.protocol==='file:'){syncUI();return}
-  $('#shareNote').textContent='☁️ ข้อมูลเก็บไว้ที่ฐานข้อมูลกลาง (Google Sheet ของโรงแรม) — คอมและมือถือที่เชื่อมแล้วเห็นข้อมูลชุดเดียวกัน อัปเดตให้เองทุก 30 วินาที หรือกด “↻ อัปเดต / รีเฟรช” · ถ้าเน็ตหลุด ระบบจะบันทึกในเครื่องไว้ก่อนแล้วส่งขึ้นให้เองเมื่อเชื่อมต่อได้';
+  $('#shareNote').textContent='☁️ ข้อมูลเก็บไว้ที่ฐานข้อมูลกลาง (Google Sheet ของโรงแรม) — คอมและมือถือทุกเครื่องเห็นข้อมูลชุดเดียวกัน อัปเดตให้เองทุก 30 วินาที หรือกด “↻ อัปเดต / รีเฟรช” · ถ้าเน็ตหลุด ระบบจะบันทึกในเครื่องไว้ก่อนแล้วส่งขึ้นให้เองเมื่อเชื่อมต่อได้';
   syncUI();doSync();setInterval(()=>{if(!document.hidden)doSync()},30000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)doSync()});window.addEventListener('online',()=>doSync())}
 
 /* ---------- events ---------- */
-$('#keyGo').addEventListener('click',connectKey);
-$('#keyIn').addEventListener('keydown',ev=>{if(ev.key==='Enter')connectKey()});
 $('#fCyc').addEventListener('change',()=>{if(VIEW==='emp'){const e=curEmp();const f=e?e.requests.filter(r=>slipIn(r,cyc())).sort(byNo)[0]:null;if(!curSlip()||!slipIn(curSlip(),cyc()))SEL_SLIP=f?f.id:null}renderAll()});
 $('#homeDept').addEventListener('change',ev=>{HDEPT=ev.target.value;renderHome()});
 $('#homeAdd').addEventListener('click',addEmployee);
