@@ -422,6 +422,7 @@ function renderEmp(){
   const e=curEmp();
   $('#empMissing').hidden=!!e;$('#empBody').hidden=!e;if(!e)return;
   $('#backBtn').hidden=!!PID;$('#linkBtn').hidden=SHARE;$('#backBtn').textContent=HDEPT&&HDEPT!==ALLD&&HDEPT!==NOD?`← กลับไปรายชื่อแผนก ${HDEPT}`:'← กลับไปรายชื่อ';$('#delEmp').hidden=!!PID;
+  if(!curSlip()&&!SHARE){const f=e.requests.filter(r=>slipIn(r,cyc())).sort(byNo)[0];if(f)SEL_SLIP=f.id}
   $('#eName').value=e.name;$('#eEmp').value=e.employeeId;deptOpts($('#eDept'),e.department,'-- เลือกแผนก --');$('#ePos').value=e.position;
   renderSlipList();renderSlip()}
 function renderSlipList(){
@@ -592,7 +593,7 @@ function startSync(){if(!SYNC_URL||location.protocol==='file:'){syncUI();return}
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)doSync()});window.addEventListener('online',()=>doSync())}
 
 /* ---------- events ---------- */
-$('#fCyc').addEventListener('change',()=>{if(VIEW==='emp'){const e=curEmp();const f=e?e.requests.filter(r=>slipIn(r,cyc())).sort(byNo)[0]:null;if(!curSlip()||!slipIn(curSlip(),cyc()))SEL_SLIP=f?f.id:null}renderAll()});
+$('#fCyc').addEventListener('change',()=>{if(VIEW==='emp'){const e=curEmp();const f=e?e.requests.filter(r=>slipIn(r,cyc())).sort(byNo)[0]:null;if(!curSlip()||!slipIn(curSlip(),cyc()))SEL_SLIP=f?f.id:null}renderAll();if(VIEW==='emp'&&!$('#linkBox').hidden)showLink(false)});
 $('#homeDept').addEventListener('change',ev=>{HDEPT=ev.target.value;renderHome()});
 $('#homeAdd').addEventListener('click',addEmployee);
 const rowOpen=(sel,attr,fn)=>{$(sel).addEventListener('click',ev=>{const tr=ev.target.closest(`tr[${attr}]`);if(tr)fn(tr.getAttribute(attr))});
@@ -600,13 +601,14 @@ const rowOpen=(sel,attr,fn)=>{$(sel).addEventListener('click',ev=>{const tr=ev.t
 rowOpen('#accBody','data-emp',enterEmp);rowOpen('#slipList','data-slip',selectSlip);
 $('#backBtn').addEventListener('click',goHome);
 [['#eName','name'],['#eEmp','employeeId'],['#eDept','department'],['#ePos','position']].forEach(([s,k])=>$(s).addEventListener('input',ev=>{const e=curEmp();if(!e)return;e[k]=ev.target.value;touchEmp()}));
-$('#linkBtn').addEventListener('click',()=>{const e=curEmp();if(!e)return;const box=$('#linkBox');
+function showLink(copy){const e=curEmp();if(!e)return;const box=$('#linkBox');
   if(location.protocol==='file:'){$('#linkMsg').textContent='ลิงก์ส่วนตัวใช้ได้เมื่อเปิดระบบจากเว็บเท่านั้น ตอนนี้เปิดจากไฟล์ในเครื่อง';$('#linkTxt').hidden=true;$('#copyBtn').hidden=true;box.hidden=false;return}
-  const u=packEmp(e),q=u?'u='+u:new URLSearchParams({emp:e.id,n:e.name,eid:e.employeeId,d:e.department,p:e.position});
-  $('#linkMsg').textContent=`ลิงก์ส่วนตัวของ ${e.name||'พนักงาน'}:`;$('#linkTxt').hidden=false;$('#copyBtn').hidden=false;
-  $('#linkTxt').value=`${location.origin}${location.pathname}?${q}`;box.hidden=false;
-  $('#linkMsg').textContent=`ลิงก์ส่วนตัวของ ${e.name||'พนักงาน'} (ส่งทาง LINE หรืออีเมลได้เลย):`;
-  navigator.clipboard.writeText($('#linkTxt').value).then(()=>toast(`คัดลอกลิงก์ของ ${e.name||'พนักงาน'} แล้ว`),()=>{$('#linkTxt').select();toast('กด “คัดลอก” หรือกดค้างที่ช่องลิงก์แล้วเลือกคัดลอก')})});
+  const u=packEmp(e),q=u?'u='+u:new URLSearchParams({emp:e.id,n:e.name,eid:e.employeeId,d:e.department,p:e.position}),m=$('#fCyc').value,c=cycOf(m);
+  const who=e.name||'พนักงาน',per=c?` · รอบ ${thD(c.start)} – ${thD(c.end)}`:'';
+  $('#linkTxt').value=`${location.origin}${location.pathname}?${q}${c?'&m='+m:''}`;$('#linkTxt').hidden=false;$('#copyBtn').hidden=false;box.hidden=false;
+  $('#linkMsg').textContent=`ลิงก์ส่วนตัวของ ${who}${per} — เปิดแล้วจะเจอเดือนนี้ทันที (ส่งทาง LINE หรืออีเมลได้เลย):`;
+  if(copy)navigator.clipboard.writeText($('#linkTxt').value).then(()=>toast(`คัดลอกลิงก์ของ ${who}${per} แล้ว`),()=>{$('#linkTxt').select();toast('กด “คัดลอก” หรือกดค้างที่ช่องลิงก์แล้วเลือกคัดลอก')})}
+$('#linkBtn').addEventListener('click',()=>showLink(true));
 $('#copyBtn').addEventListener('click',async()=>{const t=$('#linkTxt');t.select();
   try{await navigator.clipboard.writeText(t.value);toast('คัดลอกลิงก์แล้ว')}catch(e){try{document.execCommand('copy');toast('คัดลอกลิงก์แล้ว')}catch(_){toast('กดค้างที่ช่องลิงก์แล้วเลือกคัดลอก')}}});
 $('#delEmp').addEventListener('click',async()=>{const e=curEmp();if(!e)return;
@@ -643,9 +645,11 @@ window.addEventListener('beforeunload',()=>{if(saveT)persistNow()});
 
 /* ---------- start ---------- */
 $('#fCyc').value=cycFor(today());
+if(/^\d{4}-(0[1-9]|1[0-2])$/.test(params.get('m')||''))$('#fCyc').value=params.get('m');
 let RST=null;try{const t=sessionStorage.getItem('ot_refreshed');if(t){sessionStorage.removeItem('ot_refreshed');RST=JSON.parse(t);setTimeout(()=>toast('อัปเดตข้อมูลล่าสุดแล้ว'),400)}}catch(e){}
 load();
 if(RST&&!PID&&typeof RST.d==='string')HDEPT=RST.d;
+if(RST&&PID&&!/^#s=/.test(location.hash)&&typeof RST.c==='string'){$('#fCyc').value=RST.c;const e=findEmp(PID),f=e?e.requests.filter(r=>slipIn(r,cyc())).sort(byNo)[0]:null;SEL_SLIP=e&&e.requests.some(r=>r.id===RST.s)?RST.s:(f?f.id:null)}
 if(RST&&!PID&&!/^#s=/.test(location.hash)&&RST.v==='emp'&&findEmp(RST.e)){VIEW='emp';SEL_EMP=RST.e;SEL_SLIP=RST.s;if(typeof RST.c==='string')$('#fCyc').value=RST.c}
 if(SREF&&!/^#s=/.test(location.hash)){SHARE=true;VIEW='none';SEL_EMP=SREF.emp;renderAll();toast('กำลังเปิดใบ OT…');
   (async()=>{if(SYNC_URL&&location.protocol!=='file:')await doSync();const e=findEmp(SREF.emp),r=e&&e.requests.find(x=>x.id===SREF.slip);
