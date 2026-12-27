@@ -71,7 +71,11 @@ tr.click{cursor:pointer}tr.click:hover{background:#FAFAF8}tr.sel{background:var(
 .chip{display:inline-block;border-radius:20px;padding:3px 11px;font-size:13.5px;font-weight:600;white-space:nowrap}
 .st-draft{background:var(--card2);color:var(--soft);border:1px solid var(--line)}.st-head{background:var(--amberbg);color:var(--amber)}.st-hr{background:var(--bluebg);color:var(--blue)}.st-gm{background:#EFEAF3;color:#6A5C83}.st-done{background:var(--greenbg);color:var(--green)}
 .meter{height:6px;background:var(--line);border-radius:3px;margin-top:5px;overflow:hidden}.meter b{display:block;height:100%;background:var(--gold)}
-.empty{text-align:center;padding:36px 16px;color:var(--soft)}.empty .kn{font-size:18px;color:var(--ink);margin-bottom:4px}
+.empty{text-align:center;padding:36px 16px;color:var(--soft)}
+.cyc-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13.5px;color:var(--soft)}.cyc-row[hidden]{display:none}
+#homeCycs{margin:-4px 0 14px}#empCycs{padding:10px 18px;border-top:1px solid var(--line)}
+.cyc-chip{font:inherit;font-size:13.5px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:20px;padding:4px 11px;cursor:pointer}.cyc-chip b{font-weight:700;color:var(--gold)}
+.cyc-chip.on{background:var(--ink);border-color:var(--ink);color:#fff}.cyc-chip.on b{color:#F3E7CC}.empty .kn{font-size:18px;color:var(--ink);margin-bottom:4px}
 .emp-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 18px;background:var(--card2);border-top:1px solid var(--line)}
 .mini{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--soft)}.mini b{color:var(--ink);font-family:'Kanit',sans-serif}
 .slip{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px -22px rgba(22,50,79,.45);padding:clamp(18px,3vw,34px);max-width:980px;margin:0 auto 18px;scroll-margin-top:16px;animation:rise .28s ease-out}
@@ -168,6 +172,7 @@ fieldset{border:0;padding:0;margin:0}fieldset:disabled .x,fieldset:disabled #add
     <section class="panel" id="homeHint"><div class="empty"><div class="kn">เลือกแผนกด้านบนก่อน</div>รายชื่อพนักงานและชั่วโมง OT ของแผนกนั้นจะขึ้นตรงนี้</div></section>
     <div id="homeData" hidden>
       <div class="sum" id="homeSum"></div>
+      <div class="cyc-row" id="homeCycs" hidden></div>
       <section class="panel">
         <div class="panel-h"><h2 id="listTitle">รายชื่อพนักงาน</h2><span class="muted">กดที่ชื่อเพื่อเข้าหน้าพนักงาน · คิด 9 ชั่วโมง = 1 วัน</span></div>
         <table class="stack"><thead><tr><th>พนักงาน</th><th>ตำแหน่ง</th><th class="num">ใบในรอบนี้</th><th class="num">ชั่วโมงรวม</th><th class="num">อนุมัติครบ (ชม.)</th><th>สถานะ</th></tr></thead><tbody id="accBody"></tbody></table>
@@ -189,6 +194,7 @@ fieldset{border:0;padding:0;margin:0}fieldset:disabled .x,fieldset:disabled #add
       </div>
       <div class="link-box" id="linkBox" hidden><span id="linkMsg">ลิงก์ส่วนตัวของพนักงานคนนี้:</span><input id="linkTxt" readonly><button class="btn btn-primary btn-sm" id="copyBtn">คัดลอก</button></div>
       <table class="stack"><thead><tr><th>เลขที่</th><th>วันที่ทำ OT</th><th class="num">ชั่วโมง</th><th>สถานะ</th></tr></thead><tbody id="slipList"></tbody></table>
+      <div class="cyc-row" id="empCycs" hidden></div>
       <div class="emp-foot"><div class="mini" id="empMini"></div><button class="btn btn-primary" id="newSlip">+ เขียนใบขอ OT ใหม่</button></div>
     </div>
 
@@ -271,6 +277,17 @@ const cycFor=ds=>{const d=parseD(ds)||new Date();let y=d.getFullYear(),m=d.getMo
 const inCyc=(date,c)=>!c||(typeof date==='string'&&date>=c.start&&date<=c.end);
 const sumH=(rows,c)=>(rows||[]).filter(r=>inCyc(r.date,c)).reduce((s,r)=>s+rowH(r),0);
 const slipIn=(r,c)=>{if(!c)return true;const ds=r.rows.map(x=>x.date).filter(Boolean);return ds.length?ds.some(d=>inCyc(d,c)):inCyc(r.reqDate,c)};
+const cycsOf=r=>{const ds=r.rows.map(x=>x.date).filter(Boolean);return [...new Set((ds.length?ds:[r.reqDate]).filter(Boolean).map(cycFor))]};
+const thM=k=>{const[y,m]=k.split('-').map(Number);return new Date(y,m-1,25).toLocaleDateString('th-TH',{month:'short',year:'numeric'})};
+function cycChips(box,reqs){const n=new Map();reqs.forEach(r=>cycsOf(r).forEach(k=>n.set(k,(n.get(k)||0)+1)));const cur=$('#fCyc').value;
+  box.hidden=!n.size;box.innerHTML=n.size?'<span>รอบที่มีใบ OT:</span>'+[...n.keys()].sort().reverse().map(k=>`<button type="button" class="cyc-chip${k===cur?' on':''}" data-cyc="${k}">${thM(k)} · <b>${n.get(k)}</b> ใบ</button>`).join(''):''}
+let CYC_PICKED=false;
+function autoCyc(){if(CYC_PICKED||SHARE)return;let reqs;
+  if(VIEW==='emp'){const e=curEmp();reqs=e?e.requests:[]}else if(VIEW==='home'&&HDEPT)reqs=data.employees.filter(e=>inDept(e,HDEPT)).flatMap(e=>e.requests);else return;
+  if(!reqs.length)return;const now=cycFor(today());let best=reqs.some(r=>slipIn(r,cycOf(now)))?now:'';
+  if(!best)reqs.forEach(r=>cycsOf(r).forEach(k=>{if(k<=now&&k>best)best=k}));
+  if(!best||$('#fCyc').value===best)return;$('#fCyc').value=best;
+  if(VIEW==='emp'&&(!curSlip()||!slipIn(curSlip(),cyc()))){const f=reqs.filter(r=>slipIn(r,cyc())).sort(byNo)[0];SEL_SLIP=f?f.id:null}}
 const byNo=(a,b)=>(parseInt(b.no,10)||0)-(parseInt(a.no,10)||0)||b.createdAt-a.createdAt;
 const deptOpts=(sel,val,first)=>{const all=DEPTS.concat(val&&!DEPTS.includes(val)?[val]:[]);sel.innerHTML=`<option value="">${first}</option>`+all.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('');sel.value=val||''};
 
@@ -388,7 +405,7 @@ async function showShare(){const r=curSlip();if(!r)return;const st=stOf(r),box=$
 
 /* ---------- views ---------- */
 function renderAll(){
-  const c=cyc();$('#cycLbl').textContent=c?`รอบ ${thD(c.start)} – ${thD(c.end)}`:'แสดงทุกรอบ';
+  autoCyc();const c=cyc();$('#cycLbl').textContent=c?`รอบ ${thD(c.start)} – ${thD(c.end)}`:'แสดงทุกรอบ';
   $('#pBanner').hidden=!PID||SHARE;$('#sBanner').hidden=!SHARE;document.body.classList.toggle('share-mode',SHARE);
   if(SHARE){const e=curEmp(),r=curSlip();$('#sTitle').textContent=`📝 ใบขอ OT เลขที่ ${r?r.no:''} · ${e?(r&&r.snap?r.snap.name:e.name):''}`}
   if(PID){const e=findEmp(PID);$('#pTitle').textContent=e?`🔒 มุมมองส่วนตัวของ ${e.name||'พนักงาน'}`:'🔒 ไม่พบข้อมูลพนักงานสำหรับลิงก์นี้'}
@@ -411,6 +428,7 @@ function renderHome(){
     .map(([n,l,k])=>`<div class="card ${k}"><div class="n">${esc(n)}</div><div class="l">${esc(l)}</div></div>`).join('');
   const per=new Map(emps.map(e=>[e.id,{n:0,h:0,ok:0,wait:0,draft:0}]));
   rows.forEach(({e,h,s})=>{const a=per.get(e.id);a.n++;a.h+=h;if(s==='done')a.ok+=h;else if(s==='draft')a.draft++;else a.wait++});
+  cycChips($('#homeCycs'),emps.flatMap(e=>e.requests));
   $('#listTitle').textContent=all?'รายชื่อพนักงานทุกแผนก':HDEPT===NOD?'รายชื่อพนักงานที่ยังไม่ระบุแผนก':`รายชื่อพนักงาน · แผนก ${HDEPT}`;
   $('#accBody').innerHTML=emps.length?emps.map(e=>{const a=per.get(e.id);
     const st=a.wait?`<span class="chip st-head">รอลงนาม ${a.wait} ใบ</span>`:a.draft?`<span class="chip st-draft">ร่าง ${a.draft} ใบ</span>`:a.n?'<span class="chip st-done">อนุมัติครบ</span>':'<span class="muted">ยังไม่มีใบ</span>';
@@ -432,6 +450,7 @@ function renderSlipList(){
     return `<tr class="click${r.id===SEL_SLIP?' sel':''}" tabindex="0" data-slip="${esc(r.id)}"><td class="no">${esc(r.no)}</td><td>${esc(dt)}</td><td class="num">${fh(sumH(r.rows,c))}</td><td><span class="chip ${s[1]}">${s[0]}</span></td></tr>`}).join('')
     :`<tr><td colspan="4" class="full"><div class="empty"><div class="kn">ยังไม่มีใบขอ OT ในรอบนี้</div>${other?`มีใบในรอบอื่นอีก ${other} ใบ เปลี่ยนรอบตัดวันด้านบนเพื่อดู`:'กด “+ เขียนใบขอ OT ใหม่” ด้านล่าง'}</div></td></tr>`;
   const h=list.reduce((s,r)=>s+sumH(r.rows,c),0),ok=list.filter(r=>stOf(r)==='done').reduce((s,r)=>s+sumH(r.rows,c),0);
+  cycChips($('#empCycs'),e.requests);
   $('#empMini').innerHTML=`<span>ใบในรอบนี้ <b>${list.length}</b></span><span>ชั่วโมงรวม <b>${fh(h)}</b></span><span>อนุมัติครบ <b>${fh(ok)}</b> ชม. = ${dhTxt(ok)}</span>`}
 function renderSlip(){
   const e=curEmp(),r=curSlip();$('#slip').hidden=!r;if(!r)return;
@@ -466,7 +485,7 @@ function addEmployee(){const e={id:uid('emp'),employeeId:'',name:'พนัก�
 function newSlip(){const e=curEmp();if(!e)return;
   const maxNo=Math.max(data.lastNo,...data.employees.flatMap(x=>x.requests.map(r=>parseInt(r.no,10)||0)));data.lastNo=maxNo+1;
   const r={id:uid('ot'),no:String(data.lastNo).padStart(4,'0'),book:data.book||'A 001',reqDate:today(),rows:[{date:today(),from:'17:00',to:'20:00'}],reason:'',sig:{employee:null,head:null,hr:null,gm:null},snap:null,createdAt:Date.now(),updatedAt:Date.now()};
-  e.requests.push(r);SEL_SLIP=r.id;if(!slipIn(r,cyc()))$('#fCyc').value=cycFor(today());
+  e.requests.push(r);SEL_SLIP=r.id;CYC_PICKED=true;if(!slipIn(r,cyc()))$('#fCyc').value=cycFor(today());
   $('#shareBox').hidden=true;persistNow();renderAll();$('#slip').scrollIntoView({behavior:'smooth',block:'start'})}
 function selectSlip(id){SEL_SLIP=id;$('#shareBox').hidden=true;renderSlipList();renderSlip();$('#slip').scrollIntoView({behavior:'smooth',block:'start'})}
 
@@ -593,8 +612,8 @@ function startSync(){if(!SYNC_URL||location.protocol==='file:'){syncUI();return}
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)doSync()});window.addEventListener('online',()=>doSync())}
 
 /* ---------- events ---------- */
-$('#fCyc').addEventListener('change',()=>{if(VIEW==='emp'){const e=curEmp();const f=e?e.requests.filter(r=>slipIn(r,cyc())).sort(byNo)[0]:null;if(!curSlip()||!slipIn(curSlip(),cyc()))SEL_SLIP=f?f.id:null}renderAll();if(VIEW==='emp'&&!$('#linkBox').hidden)showLink(false)});
-$('#homeDept').addEventListener('change',ev=>{HDEPT=ev.target.value;renderHome()});
+$('#fCyc').addEventListener('change',()=>{CYC_PICKED=true;if(VIEW==='emp'){const e=curEmp();const f=e?e.requests.filter(r=>slipIn(r,cyc())).sort(byNo)[0]:null;if(!curSlip()||!slipIn(curSlip(),cyc()))SEL_SLIP=f?f.id:null}renderAll();if(VIEW==='emp'&&!$('#linkBox').hidden)showLink(false)});
+$('#homeDept').addEventListener('change',ev=>{HDEPT=ev.target.value;renderAll()});
 $('#homeAdd').addEventListener('click',addEmployee);
 const rowOpen=(sel,attr,fn)=>{$(sel).addEventListener('click',ev=>{const tr=ev.target.closest(`tr[${attr}]`);if(tr)fn(tr.getAttribute(attr))});
   $(sel).addEventListener('keydown',ev=>{const tr=ev.target.closest(`tr[${attr}]`);if(tr&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();fn(tr.getAttribute(attr))}})};
@@ -640,17 +659,18 @@ document.querySelectorAll('.refreshBtn').forEach(b=>b.addEventListener('click',(
 $('#exportBtn').addEventListener('click',exportFile);
 $('#printBtn').addEventListener('click',()=>{if(VIEW==='emp'&&curSlip())printSlip();else window.print()});
 $('#printSlip').addEventListener('click',printSlip);
+document.addEventListener('click',ev=>{const b=ev.target.closest('.cyc-chip');if(!b)return;$('#fCyc').value=b.dataset.cyc;$('#fCyc').dispatchEvent(new Event('change'))});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('#padOv').hidden)$('#padOv').hidden=true});
 window.addEventListener('beforeunload',()=>{if(saveT)persistNow()});
 
 /* ---------- start ---------- */
 $('#fCyc').value=cycFor(today());
-if(/^\d{4}-(0[1-9]|1[0-2])$/.test(params.get('m')||''))$('#fCyc').value=params.get('m');
+if(/^\d{4}-(0[1-9]|1[0-2])$/.test(params.get('m')||'')){$('#fCyc').value=params.get('m');CYC_PICKED=true}
 let RST=null;try{const t=sessionStorage.getItem('ot_refreshed');if(t){sessionStorage.removeItem('ot_refreshed');RST=JSON.parse(t);setTimeout(()=>toast('อัปเดตข้อมูลล่าสุดแล้ว'),400)}}catch(e){}
 load();
-if(RST&&!PID&&typeof RST.d==='string')HDEPT=RST.d;
-if(RST&&PID&&!/^#s=/.test(location.hash)&&typeof RST.c==='string'){$('#fCyc').value=RST.c;const e=findEmp(PID),f=e?e.requests.filter(r=>slipIn(r,cyc())).sort(byNo)[0]:null;SEL_SLIP=e&&e.requests.some(r=>r.id===RST.s)?RST.s:(f?f.id:null)}
-if(RST&&!PID&&!/^#s=/.test(location.hash)&&RST.v==='emp'&&findEmp(RST.e)){VIEW='emp';SEL_EMP=RST.e;SEL_SLIP=RST.s;if(typeof RST.c==='string')$('#fCyc').value=RST.c}
+if(RST&&!PID&&typeof RST.d==='string'){HDEPT=RST.d;if(typeof RST.c==='string'){$('#fCyc').value=RST.c;CYC_PICKED=true}}
+if(RST&&PID&&!/^#s=/.test(location.hash)&&typeof RST.c==='string'){$('#fCyc').value=RST.c;CYC_PICKED=true;const e=findEmp(PID),f=e?e.requests.filter(r=>slipIn(r,cyc())).sort(byNo)[0]:null;SEL_SLIP=e&&e.requests.some(r=>r.id===RST.s)?RST.s:(f?f.id:null)}
+if(RST&&!PID&&!/^#s=/.test(location.hash)&&RST.v==='emp'&&findEmp(RST.e)){VIEW='emp';SEL_EMP=RST.e;SEL_SLIP=RST.s;if(typeof RST.c==='string'){$('#fCyc').value=RST.c;CYC_PICKED=true}}
 if(SREF&&!/^#s=/.test(location.hash)){SHARE=true;VIEW='none';SEL_EMP=SREF.emp;renderAll();toast('กำลังเปิดใบ OT…');
   (async()=>{if(SYNC_URL&&location.protocol!=='file:')await doSync();const e=findEmp(SREF.emp),r=e&&e.requests.find(x=>x.id===SREF.slip);
     VIEW='emp';if(r){SEL_SLIP=r.id;$('#fCyc').value=cycFor((r.rows[0]&&r.rows[0].date)||r.reqDate)}else toast(syncSt==='off'?'เชื่อมต่อฐานข้อมูลกลางไม่ได้ ตรวจอินเทอร์เน็ตแล้วกด ↻':'ไม่พบใบ OT นี้ อาจถูกลบไปแล้ว');
