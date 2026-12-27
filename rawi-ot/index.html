@@ -330,7 +330,7 @@ async function unpack(code){let raw=ub64(code.slice(1));
 
 function emptyData(){return{employees:[],lastNo:0,book:'A 001',savedAt:0}}
 const unsOf=u=>{const o={};if(u&&typeof u==='object')['employee','head','hr','gm'].forEach(k=>{if(+u[k]>0)o[k]=+u[k]});return o};
-/* รวมใบ OT สองฉบับ: เนื้อหาใช้ฉบับที่แก้ล่าสุด ลายเซ็นแต่ละช่องดูเวลาเซ็น/ยกเลิกล่าสุด (เหมือนฝั่ง Google Sheet) */
+/* รวมใบ OT สองฉบับ: เนื้อหาใช้ฉบับที่แก้ล่าสุด ลายเซ็นแต่ละช่องดูเวลาเซ็น/ยกเลิกล่าสุด (เหมือนฝั่งฐานข้อมูลกลาง) */
 function mergeReq(a,b){if(!a)return b;if(!b)return a;
   const base=JSON.parse(JSON.stringify((+b.updatedAt||0)>(+a.updatedAt||0)?b:a));base.sig=base.sig||{};base.uns=base.uns||{};
   ['employee','head','hr','gm'].forEach(k=>{const sa=a.sig&&a.sig[k],sb=b.sig&&b.sig[k],u=Math.max(+(a.uns&&a.uns[k])||0,+(b.uns&&b.uns[k])||0);
@@ -555,8 +555,8 @@ function printSlip(){const e=curEmp(),r=curSlip();if(!r)return;
   setTimeout(()=>window.print(),60)}
 window.addEventListener('afterprint',()=>{document.body.classList.remove('printing-slip');$('#pageStyle').textContent='';$('#printArea').innerHTML=''});
 
-/* ---------- shared database (Google Sheet) ---------- */
-const SYNC_URL='https://script.google.com/macros/s/AKfycbxhsd58NsURZU8vwqYPEyjx9BDYmWracSCJkjdOf_f4AzmwkRVUhP3MzQ9mw9LJTc0A/exec';
+/* ---------- shared database (Netlify Functions + Blobs) ---------- */
+const SYNC_URL='https://ot-request-rw.netlify.app/api/ot';
 const SKEY='ot_sync_v1',HUB_KEY='RW769998';
 let SYNC={url:SYNC_URL,scope:'',since:0,done:{},dels:[],tombs:{}},syncT=null,syncBusy=false,syncAgain=false,pendRender=false,syncAt=0,syncSt='';
 try{const t=JSON.parse(localStorage.getItem(SKEY)||'null');if(t&&t.url===SYNC_URL)SYNC={...SYNC,...t}}catch(e){}
@@ -607,7 +607,7 @@ const typing=()=>{const a=document.activeElement;return !$('#padOv').hidden||!!(
 function renderSoon(){if(typing()){pendRender=true;return}pendRender=false;renderAll()}
 document.addEventListener('focusout',()=>{if(pendRender)setTimeout(()=>{if(pendRender&&!typing())renderSoon()},60)});
 function startSync(){if(!SYNC_URL||location.protocol==='file:'){syncUI();return}
-  $('#shareNote').textContent='☁️ ข้อมูลเก็บไว้ที่ฐานข้อมูลกลาง (Google Sheet ของโรงแรม) — คอมและมือถือทุกเครื่องเห็นข้อมูลชุดเดียวกัน อัปเดตให้เองทุก 10 วินาที หรือกด “↻ อัปเดต / รีเฟรช” · ถ้าเน็ตหลุด ระบบจะบันทึกในเครื่องไว้ก่อนแล้วส่งขึ้นให้เองเมื่อเชื่อมต่อได้';
+  $('#shareNote').textContent='☁️ ข้อมูลเก็บไว้ที่ฐานข้อมูลกลาง (Netlify ของโรงแรม) — คอมและมือถือทุกเครื่องเห็นข้อมูลชุดเดียวกัน อัปเดตให้เองทุก 10 วินาที หรือกด “↻ อัปเดต / รีเฟรช” · ถ้าเน็ตหลุด ระบบจะบันทึกในเครื่องไว้ก่อนแล้วส่งขึ้นให้เองเมื่อเชื่อมต่อได้';
   syncUI();doSync();setInterval(()=>{if(!document.hidden)doSync()},10000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)doSync()});window.addEventListener('online',()=>doSync())}
 
